@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { eWebhook, manda, messaggio, testoPerDiscord } from '../../scripts/annuncio.mjs';
-import { codice, scegli } from '../../scripts/apk.mjs';
+import { codice, PUBBLICA, scegli } from '../../scripts/apk.mjs';
 
 const R = { tagName: 'v1.2.0', name: 'Smash! 1.2.0', body: 'Più suoni.', url: 'https://github.com/MashaUP/Smash/releases/tag/v1.2.0', assets: [{ name: 'Smash.apk', size: 1890000 }, { name: 'Smash.apk.sha256' }] };
 test('il numero di versione per Android cresce sempre, nell’ordine giusto', () => { const v = ['0.9.9', '1.0.0', '1.0.1', '1.1.0', '1.10.0', '1.99.99', '2.0.0', '12.3.4'].map(codice); assert.deepEqual(v, [...v].sort((a, b) => a - b)); assert.equal(new Set(v).size, v.length); assert.equal(codice('1.0.0'), 10000); for (const x of ['1.0', '1.100.0', '1.0.100', 'x.y.z', '-1.0.0']) assert.throws(() => codice(x)); });
 test('annuncio: sito, APK solo se c’è, nessuna menzione possibile', () => {
   const m = messaggio(R, 'MashaUP/Smash'), c = m.embeds[0].fields; assert.match(c[0].value, /https:\/\/mashaup\.github\.io\/Smash\//); assert.match(c[1].value, /releases\/download\/v1\.2\.0\/Smash\.apk\), 1,9 MB/); assert.deepEqual(m.allowed_mentions, { parse: [] });
-  assert.equal(messaggio({ ...R, assets: [] }, 'MashaUP/Smash').embeds[0].fields.length, 1); assert.match(messaggio({ ...R, assets: [{ name: 'Smash-prova.apk' }] }, 'MashaUP/Smash').embeds[0].fields[1].name, /prova/);
+  assert.equal(messaggio({ ...R, assets: [] }, 'MashaUP/Smash').embeds[0].fields.length, 1);
 });
 test('annuncio: testo ripulito, e se è lungo si taglia alla fine di una riga', () => { assert.equal(testoPerDiscord('<b>Ciao</b>\r\n\n\n\n#### Titolo'), 'Ciao\n\n**Titolo**'); const l = testoPerDiscord(Array.from({ length: 200 }, (_, i) => `Riga numero ${i}`).join('\n'), 'https://x'), [testo, dopo] = l.split('\n\n'), righe = testo.split('\n'); assert.equal(dopo, '[Continua a leggere](https://x)'); assert.equal(righe.at(-1), `Riga numero ${righe.length - 1}`); assert.ok(l.length < 1600); });
 test('annuncio: aspetta quando Discord lo chiede, non ripete dopo un errore', async () => {
@@ -25,11 +26,15 @@ test('workflow: prima di installare un pacchetto si aggiorna l’elenco, che sui
 test('workflow: l’APK si costruisce a ogni push su main, e la release mette tra i suoi file quello costruito per il suo tag', () => {
   const apk = leggi('apk.yml'), release = leggi('release.yml'), app = (t) => [...t.matchAll(/uses: actions\/(\w+)-artifact@v\d+\n {8}with:\n {10}name: app-android\n {10}path: (\S+)/g)].map((m) => `${m[1]} ${m[2]}`);
   assert.match(apk, /\non:\n {2}push:\n {4}branches: \[main\]\n/); assert.match(release, /uses: \.\/\.github\/workflows\/apk\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.controlli\.outputs\.tag \}\}\n {4}secrets: inherit/);
-  assert.deepEqual(app(apk), ['upload dist/Smash*.apk*', 'download dist']); assert.deepEqual(app(release), ['download dist']); assert.match(release, /gh release upload "\$TAG" dist\/Smash\*\.apk\* --clobber/); // stesso nome da una parte e dall'altra, o la release resta senza APK
+  assert.deepEqual(app(apk), ['upload dist/Smash.apk*', 'download dist']); assert.deepEqual(app(release), ['download dist']); assert.match(release, /gh release upload "\$TAG" dist\/Smash\.apk dist\/Smash\.apk\.sha256 --clobber/); // stesso nome da una parte e dall'altra, o la release resta senza APK
 });
 test('APK: tra le piattaforme installate si usa quella dichiarata, mai una beta o un’estensione', () => {
   const github = ['android-34', 'android-34-ext10', 'android-34-ext8', 'android-35', 'android-35-ext14', 'android-36', 'android-36-ext19', 'android-36.1', 'android-37.0', 'android-37.2', 'android-37.2-beta1', 'android-37.2-beta3']; // com'erano sul server il 29/11/2026
   for (const l of [github, [...github].reverse()]) { assert.equal(scegli(l, 'android-35'), 'android-35'); assert.equal(scegli(l.filter((n) => !n.startsWith('android-35')), 'android-35'), 'android-37.2'); assert.equal(scegli(l), 'android-37.2'); }
   assert.equal(scegli(['android-9', 'android-23', 'android-10']), 'android-23'); assert.equal(scegli(['35.0.1', '36.0.0-rc1', '36.0.0', '9.0.0']), '36.0.0'); assert.equal(scegli(['android-37.2-beta3']), undefined);
+});
+test('firma: la chiave del progetto è quella di sempre, git non la scarta e non la tocca', () => {
+  const radice = (f) => new URL(`../../${f}`, import.meta.url), ignora = readFileSync(radice('.gitignore'), 'utf8').split('\n');
+  assert.equal(createHash('sha256').update(readFileSync(radice(PUBBLICA.file))).digest('hex'), 'bdb361f18fa635817be3093168a4f5ce88202623a9265112de1e3e22b275c517', 'con un’altra chiave chi ha già l’app non può aggiornarla'); assert.ok(ignora.indexOf(`!${PUBBLICA.file}`) > ignora.indexOf('*.jks')); assert.match(readFileSync(radice('.gitattributes'), 'utf8'), /^\*\.jks binary$/m);
 });
 test('gli a capo sono gli stessi su ogni computer: il service worker controlla l’impronta di ogni file', () => { assert.match(readFileSync(new URL('../../.gitattributes', import.meta.url), 'utf8'), /^\* text=auto eol=lf$/m); });

@@ -2,7 +2,7 @@
 
 La stessa app del sito, con gli stessi file, dentro un guscio di cinque classi Java. Funziona senza rete dal primo avvio. Perché è fatta così: [ARCHITECTURE.md](ARCHITECTURE.md#scelte-e-perché).
 
-**Stato, 28 dicembre 2026.** GitHub costruisce l'APK, che supera i controlli sul file e, su un emulatore con Android 15, tutte le prove. Con Android 11 e 14 una prova è fallita: [perché, e che cosa è cambiato](TEST_PLAN.md#sui-server-di-github). **Non è mai stato aperto su un telefono vero:** la prima cosa da fare è [provarlo](#provarlo-su-un-telefono).
+**Stato, 28 dicembre 2026.** GitHub costruisce l'APK a ogni push e lo prova su emulatori con Android 11, 14 e 15: [com'è andata](TEST_PLAN.md#sui-server-di-github). **Non è mai stato aperto su un telefono vero:** la prima cosa da fare è [provarlo](#provarlo-su-un-telefono).
 
 Serve Android 8.0 o più recente, con «Android System WebView» 111 o più recente (marzo 2023): si aggiorna da solo dal Play Store. Con una versione più vecchia l'app dice che cosa aggiornare.
 
@@ -11,46 +11,35 @@ Serve Android 8.0 o più recente, con «Android System WebView» 111 o più rece
 **A ogni push** su `main` GitHub costruisce l'APK da solo, in mezzo minuto:
 
 1. Nel repository apri **Actions › App Android** e scegli il lavoro più in alto.
-2. Sotto **Artifacts** tocca `Smash-prova.apk` (`Smash.apk`, se c'è la tua chiave). È il file così com'è, senza zip: dal telefono si scarica e si apre. Serve aver fatto l'accesso a GitHub; dopo 30 giorni il file sparisce.
+2. Sotto **Artifacts** tocca `Smash.apk`. È il file così com'è, senza zip: dal telefono si scarica e si apre, e si installa sopra quello di prima. Serve aver fatto l'accesso a GitHub; dopo 30 giorni il file sparisce.
 
 Intanto tre emulatori, con Android 11, 14 e 15, provano l'app e lasciano le schermate da guardare. Se qualcosa non va, il motivo è scritto nella stessa pagina, sotto **Annotations**. `app-android` è lo stesso APK con la sua impronta: serve agli altri lavori.
 
 **Con una release** l'APK e la sua impronta SHA-256 finiscono da soli tra i file della release, due o tre minuti dopo averla pubblicata.
 
-Senza la tua chiave esce `Smash-prova.apk`: si installa, ma ogni costruzione ha una firma diversa. **Per passare alla seguente bisogna disinstallarla**, e i dati si perdono se prima non salvi un backup. Prima di distribuire l'app crea la chiave.
-
 ## Firma
 
-Android accetta un aggiornamento solo se ha la stessa firma della versione installata. La chiave si crea una volta e si conserva per sempre: se la perdi, chi ha l'app deve disinstallarla per avere la versione nuova.
+Android accetta un aggiornamento solo se ha la stessa firma della versione installata.
 
-**1. Crea la chiave** sul tuo computer. `keytool` è dentro qualsiasi Java, anche quello di Android Studio (cartella `jbr/bin`).
+**Non c'è niente da preparare.** Ogni APK è firmato con la chiave in `android/keystore/smash-pubblica.jks`, sempre la stessa, come in GameNight Show: una versione nuova si installa sopra quella vecchia e i dati restano. La chiave non va cambiata: `npm run apk` si ferma se la firma non è quella.
+
+**È pubblica, di proposito.** Chiunque può usarla per firmare un APK che Android scambia per un aggiornamento di Smash!. Per questo l'app va presa solo dalle [release](https://github.com/MashaUP/Smash/releases) di questo repository. «Cerca aggiornamento» fa già così, e controlla anche l'impronta.
+
+**Se un giorno vuoi una chiave solo tua:**
 
 ```bash
 keytool -genkeypair -v -keystore smash.jks -alias smash -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-Chiede una password e un nome. Conserva file e password in un posto sicuro, fuori dal repository.
-
-**2. Trasformala in testo.** Su Windows, in PowerShell (finisce negli appunti):
-
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\smash.jks")) | Set-Clipboard
-```
-
-Su Mac o Linux: `base64 < smash.jks | tr -d '\n'`
-
-**3. Mettila nei segreti** del repository: Settings › Secrets and variables › Actions › New repository secret.
+Poi mettila nei segreti del repository (Settings › Secrets and variables › Actions). GitHub la usa al posto di quella pubblica.
 
 | Segreto | Valore |
 | --- | --- |
-| `ANDROID_KEYSTORE_B64` | Il testo del passo 2 |
+| `ANDROID_KEYSTORE_B64` | Il file in base64: `base64 < smash.jks`, oppure in PowerShell `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\smash.jks"))` |
 | `ANDROID_KEYSTORE_PASSWORD` | La password |
 | `ANDROID_KEY_ALIAS` | `smash` |
-| `ANDROID_KEY_PASSWORD` | Solo se la chiave ha una password sua. Con il comando qui sopra non serve |
 
-Da qui in poi esce `Smash.apk`. I file `.jks` sono esclusi da git, e `npm run check` si ferma se ne trova uno.
-
-Chi ha installato una versione di prova: Impostazioni › Salva un backup, disinstalla, installa quella firmata, ripristina.
+Chi ha già l'app deve disinstallarla una volta: prima Impostazioni › Salva un backup, poi Ripristina. Conserva file e password: se li perdi si ricomincia da capo. `npm run check` si ferma se nel repository compare una chiave diversa da quella pubblica.
 
 ## Installarla
 
@@ -88,7 +77,7 @@ Nessuno di questi mostra una richiesta all'avvio. Per importare un audio si usa 
 Con il debug USB acceso e il telefono collegato:
 
 ```bash
-npm run test:telefono -- dist/Smash-prova.apk --foto schermate
+npm run test:telefono -- dist/Smash.apk --foto schermate
 ```
 
 Installa, apre, tocca, tiene premuto, gira lo schermo, chiude, riapre, spegne la rete, e guarda che non ci siano errori. Se Smash! è già installata si ferma: la prova cancella i dati, e va avanti solo con `--cancella`.
@@ -100,12 +89,11 @@ A mano, perché nessuna prova automatica lo sente: l'elenco è in [TEST_PLAN.md]
 Servono Node 22, un JDK 17 o più recente, e l'Android SDK con una piattaforma e i build-tools ([Android Studio](https://developer.android.com/studio) li installa). Il comando dice che cosa manca.
 
 ```bash
-npm run apk                # dist/Smash.apk con la tua chiave, altrimenti dist/Smash-prova.apk
-npm run apk -- --prova     # sempre con la chiave di prova
+npm run apk                # dist/Smash.apk
 npm run test:android       # il codice Java, senza telefono
 ```
 
-Per firmare in locale: `ANDROID_KEYSTORE_FILE` (percorso del `.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` come variabili d'ambiente.
+Per firmare con una chiave tua: `ANDROID_KEYSTORE_FILE` (percorso del `.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` come variabili d'ambiente.
 
 Niente Gradle: `scripts/apk.mjs` chiama in fila aapt2, javac, d8, zipalign e apksigner, poi rilegge l'APK finito e si ferma se nome, versione, permessi, firma o un solo file delle pagine non tornano.
 

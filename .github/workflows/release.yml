@@ -83,13 +83,7 @@ jobs:
       - name: APK e SHA-256 nella release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload "$TAG" dist/Smash*.apk* --clobber
-          # Se prima era stato caricato l'APK di prova e adesso c'è quello firmato, resta solo il secondo
-          if [ -f dist/Smash.apk ]; then
-            prova="$(gh release view "$TAG" --json assets --jq '.assets[].name | select(startswith("Smash-prova.apk"))')"
-            for f in $prova; do gh release delete-asset "$TAG" "$f" --yes; done
-          fi
+        run: gh release upload "$TAG" dist/Smash.apk dist/Smash.apk.sha256 --clobber
 
   annuncio:
     needs: [controlli, apk, pubblica]

@@ -2,8 +2,8 @@
 # L'APK si scarica dalla pagina del lavoro, sotto «Artifacts», già dopo mezzo minuto: gli emulatori non lo fanno aspettare.
 # Con una release la stessa costruzione la chiede release.yml, che mette l'APK tra i file della release.
 #
-# Firma: la chiave non sta nel repository. Servono quattro segreti (come crearli: docs/ANDROID.md).
-# Senza segreti esce «Smash-prova.apk», firmata con una chiave usa e getta: si installa, ma non si può aggiornare.
+# Firma: la chiave pubblica del progetto, sempre la stessa, come in GameNight Show. Non c'è niente da preparare: ogni APK si installa sopra quello prima.
+# Se nei segreti c'è una chiave personale si usa quella (docs/ANDROID.md).
 name: App Android
 
 on:
@@ -51,14 +51,13 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          [ -n "$ANDROID_KEYSTORE_B64" ] || echo "::warning::Manca il segreto ANDROID_KEYSTORE_B64: esce una versione di prova che non si può aggiornare (docs/ANDROID.md)."
           set -o pipefail
           npm run --silent apk | tee "$RUNNER_TEMP/apk.txt"
       # Per gli altri lavori: l'APK con la sua impronta. Lo prendono gli emulatori qui sotto e release.yml
       - uses: actions/upload-artifact@v7
         with:
           name: app-android
-          path: dist/Smash*.apk*
+          path: dist/Smash.apk*
           if-no-files-found: error
           retention-days: 30
       # Per le persone: lo stesso APK senza uno zip intorno, così dal telefono si scarica e si apre. In una release non serve, è già tra i file
@@ -67,7 +66,7 @@ jobs:
         if: ${{ !inputs.ref }}
         uses: actions/upload-artifact@v7
         with:
-          path: dist/Smash*.apk
+          path: dist/Smash.apk
           archive: false
           if-no-files-found: error
           retention-days: 30
@@ -77,8 +76,8 @@ jobs:
         run: |
           {
             echo '## App Android'
-            if [ -n "$DOVE" ]; then echo; echo "**[Scarica $(basename dist/Smash*.apk)]($DOVE)** (devi aver fatto l'accesso a GitHub)"; echo; fi
-            echo '```'; cat "$RUNNER_TEMP/apk.txt" dist/Smash*.sha256; echo '```'
+            if [ -n "$DOVE" ]; then echo; echo "**[Scarica Smash.apk]($DOVE)** (devi aver fatto l'accesso a GitHub)"; echo; fi
+            echo '```'; cat "$RUNNER_TEMP/apk.txt" dist/Smash.apk.sha256; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Prova l'APK appena costruito: si installa, si apre, si preme, si gira, si riapre senza rete. La release non la aspetta.
@@ -125,7 +124,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          script: node tests/android/telefono.mjs "$(ls dist/*.apk | head -1)" ${{ matrix.opzioni }} --foto foto
+          script: node tests/android/telefono.mjs dist/Smash.apk ${{ matrix.opzioni }} --foto foto
       - uses: actions/upload-artifact@v7
         if: always()
         with:

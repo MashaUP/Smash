@@ -43,7 +43,7 @@ Dopo la prima apertura funziona tutto senza rete, compresi importazione e giochi
 ## Aggiornamenti
 
 - **Sito:** la versione nuova si scarica da sola e te lo dice. Si passa a quella nuova quando premi «Aggiorna», mai a metà partita.
-- **Android:** Impostazioni › Cerca aggiornamento. L'app scarica l'APK, controlla che sia integro e firmato dallo stesso autore, poi Android ti chiede conferma.
+- **Android:** Impostazioni › Cerca aggiornamento. L'app scarica l'APK, controlla che sia integro e con la stessa firma, poi Android ti chiede conferma.
 
 I dati restano. Che cosa cambia in ogni versione: [CHANGELOG](CHANGELOG.md).
 
@@ -68,7 +68,7 @@ L'app Android chiede tre permessi: vibrazione, rete, e «installare app» per co
 | --- | --- |
 | Chrome 159 | Tutte le prove, dal telefono piccolo alla TV |
 | Firefox su Linux, Edge su Windows, Safari su Mac | Le funzioni essenziali |
-| L'APK con Android 15, su un emulatore | Si installa, si apre, conta, si gira, si riapre, funziona senza rete |
+| L'APK con Android 14 e 15, su emulatori | Si installa, si apre, conta, si gira, si riapre, funziona senza rete |
 | iPhone e telefoni Android veri | **Non ancora.** Che cosa guardare: [piano delle prove](docs/TEST_PLAN.md#da-provare-a-mano) |
 
 ## Per chi programma

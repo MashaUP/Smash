@@ -6,8 +6,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Firma Android: chiavi e password non vanno mai nel repository
+# Firma Android: nel repository sta solo la chiave pubblica del progetto (docs/ANDROID.md). Le altre mai
 *.jks
+!android/keystore/smash-pubblica.jks
 *.keystore
 keystore.properties
 *.apk

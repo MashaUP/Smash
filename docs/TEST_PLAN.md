@@ -34,7 +34,7 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 
 | Prova | Dove | Esito |
 | --- | --- | --- |
-| Unità | Node 22 | 144 su 144 |
+| Unità | Node 22 | 146 su 146 |
 | App intera (`1` – `8`) | Chrome 159 senza finestra, su Linux; telefono e tablet simulati | 144 su 144 |
 | Funzioni essenziali | Firefox 162, su Linux | 10 su 10 |
 | Funzioni essenziali | WebKitGTK 2.52, il motore di Safari su Linux | 10 su 10 |
@@ -55,15 +55,17 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 | --- | --- | --- |
 | CI | Ubuntu 24.04 con Chrome | Riuscito, comprese le prove dell'app intera |
 | Altri browser | Firefox su Ubuntu, Edge su Windows, **Safari su macOS 15** | Riusciti tutti e tre |
-| App Android | Costruzione dell'APK | Riuscita |
-| App Android | Emulatore con Android 15 | Riuscito |
-| App Android | Emulatori con Android 11 e 14 | Falliti |
+| App Android | L'APK, a ogni push | Riuscito, in 24 secondi |
+| App Android | Emulatore con Android 11 | Riuscito: l'app dice che cosa aggiornare |
+| App Android | Emulatore con Android 14 | 10 prove su 11 |
+| App Android | Emulatore con Android 15 | 11 su 11 la prima volta, 10 su 11 la seconda |
 
-**Android 11.** Ha un motore del 2020: l'app deve solo dire che va aggiornato, e con lo stesso motore qui lo dice. Ma quel motore scrive per forza un errore di sintassi nel registro, e la prova lo scambiava per un guasto. Adesso lo riconosce.
+Le due mancate erano difetti della prova, non dell'app. Si leggono nel registro:
 
-**Android 14.** La causa non si è vista: il registro si legge solo con l'accesso. Ipotesi: dopo Indietro la prova aspettava un secondo fisso, poco per un emulatore lento. Adesso aspetta che la schermata cambi davvero, chiude le finestre con cui Android segnala il blocco di un'altra app, e conta solo gli errori di Smash!. Se fallisce ancora, il motivo è scritto sotto Annotations.
+- **Android 14:** la prova riapriva Smash! nello stesso istante in cui la chiudeva, e la schermata iniziale del telefono le tornava davanti. Adesso aspetta di rivederla, come farebbe una persona.
+- **Android 15:** si era bloccata la schermata iniziale dell'emulatore, e la finestra «non risponde» di Android si prendeva i tocchi. Adesso la prova chiude l'app bloccata e ricomincia da capo, dicendolo sotto Annotations. Se a bloccarsi è Smash!, resta un errore.
 
-Le prove corrette devono ancora girare su GitHub: partono al prossimo push.
+La prova corretta deve ancora girare su GitHub: parte al prossimo push.
 
 ## Da provare a mano
 
@@ -80,7 +82,7 @@ Niente di quanto segue si può provare senza un dispositivo vero. In ordine di i
 - [ ] Importa un audio dai file, da WhatsApp salvato, da Drive
 - [ ] Salva un backup, disinstalla, reinstalla, ripristina
 - [ ] Barre di sistema, tacca della fotocamera, telefono girato, testo ingrandito
-- [ ] Aggiornamento: installa la versione firmata, pubblica quella dopo, «Cerca aggiornamento»
+- [ ] Aggiornamento: installa una release, pubblica quella dopo, «Cerca aggiornamento»
 
 **3. iPhone e iPad con Safari**
 - [ ] Suona al primo tocco; con l'interruttore del silenzioso; con la musica accesa, nelle due posizioni di «Suona anche in silenzioso»

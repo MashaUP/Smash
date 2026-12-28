@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
-import { codice, PERMESSI } from './apk.mjs';
+import { codice, PERMESSI, PUBBLICA } from './apk.mjs';
 import { MODELLI, PACCHETTI, SUONI } from '../sito/js/nucleo/catalogo.js';
 
 const RADICE = resolve(import.meta.dirname, '..'), guai = [], legge = (f) => readFileSync(join(RADICE, f), 'utf8'), guaio = (t) => guai.push(t), SALTA = new Set(['node_modules', 'dist', '.git', '__pycache__']);
@@ -27,7 +27,7 @@ for (const k of ['github', 'discord', 'kofi', 'documentation', 'changelog', 'bug
 for (const [k, x] of Object.entries(links.links ?? {})) { let u; try { u = new URL(x.url); } catch { guaio(`links.json: indirizzo non valido in «${k}»`); continue; } if (u.protocol !== 'https:' || !(HOST[k] ?? OVUNQUE).includes(u.hostname)) guaio(`links.json: «${k}» punta a ${u.origin}, che non è tra gli indirizzi ammessi`); if (typeof x.enabled !== 'boolean' || typeof x.label !== 'string') guaio(`links.json: «${k}» senza enabled o label`); }
 
 // ── File che devono esserci ──
-for (const f of ['README.md', 'CHANGELOG.md', 'LICENSE', 'SECURITY.md', 'docs/ARCHITECTURE.md', 'docs/TEST_PLAN.md', 'docs/RELEASE.md', 'docs/ANDROID.md', 'docs/SUONI.md', '.gitignore', '.gitattributes', '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/idea.yml', '.github/workflows/ci.yml', '.github/workflows/release.yml', '.github/workflows/apk.yml', '.github/workflows/altri-browser.yml', 'sito/licenze.txt', 'sito/manifest.webmanifest', 'sito/icone/anteprima.png']) if (!existsSync(join(RADICE, f))) guaio(`Manca ${f}`);
+for (const f of ['README.md', 'CHANGELOG.md', 'LICENSE', 'SECURITY.md', 'docs/ARCHITECTURE.md', 'docs/TEST_PLAN.md', 'docs/RELEASE.md', 'docs/ANDROID.md', 'docs/SUONI.md', '.gitignore', '.gitattributes', '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/idea.yml', '.github/workflows/ci.yml', '.github/workflows/release.yml', '.github/workflows/apk.yml', '.github/workflows/altri-browser.yml', 'sito/licenze.txt', 'sito/manifest.webmanifest', 'sito/icone/anteprima.png', PUBBLICA.file]) if (!existsSync(join(RADICE, f))) guaio(`Manca ${f}`);
 const manifesto = json('sito/manifest.webmanifest'); for (const i of [...(manifesto.icons ?? []), ...(manifesto.screenshots ?? [])]) if (!existsSync(join(RADICE, 'sito', i.src))) guaio(`manifest.webmanifest: manca ${i.src}`);
 if (existsSync(join(RADICE, 'README.md'))) { const n = legge('README.md').split('\n').length; if (n > 220) guaio(`README.md: ${n} righe, il massimo è circa 200`); }
 for (const f of file) if (f.endsWith('.md')) for (const m of legge(f).matchAll(/\]\((?!https?:|#|mailto:)([^)\s#]+)(?:#[^)]*)?\)/g)) if (!existsSync(join(RADICE, f, '..', decodeURIComponent(m[1])))) guaio(`${f}: il collegamento a «${m[1]}» non porta da nessuna parte`);
@@ -41,6 +41,7 @@ for (const m of Object.values(MODELLI)) for (const p of m.pagine) for (const [s]
 // ── Segreti ──
 const SEGRETI = [[/-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/, 'chiave privata'], [/\bgh[pousr]_[A-Za-z0-9]{30,}/, 'token di GitHub'], [/\bgithub_pat_[A-Za-z0-9_]{30,}/, 'token di GitHub'], [/\bAIza[0-9A-Za-z_-]{30,}/, 'chiave di Google'], [/discord(?:app)?\.com\/api\/webhooks\/\d{10,}\/[\w-]{20,}/, 'webhook di Discord'], [/\bAKIA[0-9A-Z]{16}\b/, 'chiave AWS'], [/\bxox[abprs]-[\w-]{10,}/, 'token di Slack'], [/\bnpm_[A-Za-z0-9]{30,}/, 'token di npm']];
 for (const f of file) {
+  if (f === PUBBLICA.file) continue; // l'unica chiave che può stare qui: è pubblica di proposito (docs/ANDROID.md)
   if (/\.(jks|keystore|p12|pfx|pem|apk|aab)$|(^|\/)(keystore\.properties|\.env(\..+)?)$/i.test(f)) guaio(`${f}: chiavi, password e pacchetti Android non stanno nel repository`);
   if (/\.(png|jpe?g|webp|woff2|mp3|ico)$/.test(f)) continue; const t = legge(f); for (const [r, nome] of SEGRETI) if (r.test(t)) guaio(`${f}: sembra esserci un segreto (${nome})`);
 }

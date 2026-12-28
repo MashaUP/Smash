@@ -4,7 +4,7 @@
 
 1. **Crea il repository** pubblico `Smash` su GitHub, vuoto, e carica i file di questa cartella nel ramo `main`.
 2. **Accendi il sito:** Settings › Pages › Source: **GitHub Actions**. Poi Actions › CI › Run workflow. Dopo qualche minuto il sito è su [mashaup.github.io/Smash](https://mashaup.github.io/Smash/).
-3. **Firma dell'app Android:** crea la chiave e i quattro segreti come scritto in [ANDROID.md](ANDROID.md#firma). Fallo prima della prima release: chi installa una versione di prova non può aggiornarla.
+3. **Firma dell'app Android:** niente da fare, la chiave è già nel repository ([perché](ANDROID.md#firma)).
 4. **Discord:** segreto `DISCORD_WEBHOOK_URL` in Settings › Secrets and variables › Actions. Senza, la release riesce lo stesso e compare un avviso.
 5. **Prove su altri sistemi:** Actions › Altri browser › Run workflow (Firefox, Edge su Windows, Safari su Mac). App Android parte da sola a ogni push: guarda che sia verde. Poi prova l'APK su un telefono.
 6. Pubblica la release `v1.0.0`.
@@ -42,7 +42,6 @@ Tutto il resto dentro `sito/` è una versione nuova: mai due contenuti diversi c
 | CI: «Il sito non è stato pubblicato» | Settings › Pages › Source: GitHub Actions, poi rilancia |
 | Release: «Il tag è … ma version.json dice …» | Cancella release e tag, correggi, pubblica di nuovo |
 | La release c'è ma manca l'APK | Aspetta tre minuti. Poi Actions › Release › Run workflow con lo stesso tag: sostituisce i file |
-| Nella release c'è `Smash-prova.apk` | Manca la chiave: crea i segreti ([ANDROID.md](ANDROID.md#firma)) e rilancia come sopra. Arriva `Smash.apk`, e quello di prova viene tolto |
 | App Android è rosso | L'APK c'è lo stesso, se il lavoro `apk` è verde. Che cosa non va sull'emulatore è scritto sotto Annotations |
 | L'annuncio non è partito | Actions › Release › Run workflow, spunta «Manda solo l'annuncio» |
 | Una versione del sito ha un difetto | Pubblica la correzione con un numero più alto. Tornare ai file di prima con lo stesso numero lascia chi ha già aggiornato con quelli sbagliati |

@@ -51,6 +51,8 @@ Prima di consegnare l'APK ad Android l'app controlla:
 
 Se una sola cosa non torna, il file si butta e viene spiegato il motivo. Android ricontrolla la firma per conto suo.
 
+**La chiave di firma è pubblica, di proposito:** sta in `android/keystore/`, così ogni versione si installa sopra quella prima senza preparare niente. Vuol dire che la firma da sola non dice chi ha fatto un APK: chiunque può firmarne uno che Android accetta come aggiornamento. Installa solo quelli presi dalle [release](https://github.com/MashaUP/Smash/releases) di questo repository; l'aggiornamento dall'app scarica solo da lì. [Come usarne una propria](docs/ANDROID.md#firma).
+
 ## Report diagnostico
 
 Impostazioni › Copia il report. Contiene versione, browser, misure dello schermo, stato dell'audio e quantità (quante Soundboard, quanti suoni). Non contiene nomi, titoli, file o indirizzi. Una prova lo verifica.
