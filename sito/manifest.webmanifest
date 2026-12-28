@@ -1,0 +1,28 @@
+{
+  "id": "/Smash/",
+  "name": "Smash!",
+  "short_name": "Smash!",
+  "description": "Due pulsanti, Smash e Pass, e il suono parte all'istante. Soundboard, giochi di gruppo, classifiche.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1019",
+  "theme_color": "#0a1019",
+  "categories": ["entertainment", "games"],
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-piena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Soundboard", "url": "./#soundboard", "icons": [{ "src": "icone/icona-192.png", "sizes": "192x192" }] },
+    { "name": "In gruppo", "url": "./#gruppo", "icons": [{ "src": "icone/icona-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "icone/schermata-telefono.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Smash e Pass" },
+    { "src": "icone/schermata-computer.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "Smash! sul computer" }
+  ]
+}

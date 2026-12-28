@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-28",
+  "notes": [
+    "Prima versione: due pulsanti, Smash e Pass, e il suono parte all'istante",
+    "Tre pacchetti di voci, ventidue varianti, e «a caso» per averne una diversa ogni volta",
+    "Tieni premuto per Mega Smash e Mega Pass",
+    "Soundboard con 28 effetti e 4 basi, da personalizzare: pagine, colori, icone, suoni tuoi",
+    "Gioco a turni, anche con voto segreto, e lobby con classifica in tempo reale",
+    "Quattro temi, funziona senza rete, niente account: i dati restano sul dispositivo",
+    "App Android con le stesse funzioni del sito"
+  ],
+  "minAndroid": "8.0"
+}

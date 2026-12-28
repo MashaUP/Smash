@@ -1,0 +1,17 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+
+# Firma Android: chiavi e password non vanno mai nel repository
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab
+
+# Registrazioni di partenza delle voci: si rifanno con scripts/suoni/kokoro.py
+scripts/suoni/grezzi/

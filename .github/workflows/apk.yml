@@ -1,0 +1,112 @@
+# Costruisce l'app Android e la prova su un emulatore. Si può lanciare a mano (Actions › App Android › Run workflow):
+# l'APK si scarica dal riepilogo del lavoro. La stessa costruzione la usa release.yml.
+#
+# Firma: la chiave non sta nel repository. Servono quattro segreti (come crearli: docs/ANDROID.md).
+# Senza segreti esce «Smash-prova.apk», firmata con una chiave usa e getta: si installa, ma non si può aggiornare.
+name: App Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      emulatore:
+        description: Provala anche su tre emulatori (una decina di minuti in più)
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      ref:
+        description: Ramo o tag da costruire
+        type: string
+        default: ''
+      emulatore:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Codice Android con un telefono finto
+        run: npm run test:android
+      # Lo script controlla da sé il file finito: nome, versione, permessi, firma, e che le pagine siano identiche a quelle del sito
+      - name: APK
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$ANDROID_KEYSTORE_B64" ] || echo "::warning::Manca il segreto ANDROID_KEYSTORE_B64: esce una versione di prova che non si può aggiornare (docs/ANDROID.md)."
+          set -o pipefail
+          npm run --silent apk | tee "$RUNNER_TEMP/apk.txt"
+          { echo '## App Android'; echo '```'; cat "$RUNNER_TEMP/apk.txt" dist/*.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: app-android
+          path: dist/Smash*.apk*
+          retention-days: 30
+
+  # Prova l'APK appena costruito: si installa, si apre, si preme, si gira, si riapre senza rete. La release non la aspetta.
+  # Android 30 ha un WebView del 2020: lì l'app deve dire che va aggiornato, invece di restare ferma
+  emulatore:
+    needs: apk
+    if: ${{ inputs.emulatore }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 30
+            opzioni: --vecchio
+          - api: 34
+            opzioni: ''
+          - api: 35
+            opzioni: ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v6
+        with:
+          name: app-android
+          path: dist
+      - name: Accelerazione dell'emulatore
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prova su Android ${{ matrix.api }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          script: node tests/android/telefono.mjs "$(ls dist/*.apk | head -1)" ${{ matrix.opzioni }} --foto foto
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: schermate-android-${{ matrix.api }}
+          path: foto
+          retention-days: 14
+          if-no-files-found: ignore

@@ -1,0 +1,82 @@
+# A ogni push: controlli, lint, prove di unità, prove nel browser, prove del codice Android. Dal ramo principale pubblica anche il sito su GitHub Pages.
+# Il sito va acceso una volta sola: Settings › Pages › Source: «GitHub Actions». Finché non lo è, qui compare un avviso e non un errore.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controlli:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      sito: ${{ steps.pages.outputs.acceso }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Controlli, lint, unità
+        run: npm test
+      - name: Codice Android con un telefono finto
+        run: npm run test:android
+      - name: GitHub Pages è acceso?
+        id: pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tipo="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)"
+          if [ "$tipo" = "workflow" ]; then echo "acceso=si" >> "$GITHUB_OUTPUT"; else echo "::warning::Il sito non è stato pubblicato: vai in Settings › Pages, scegli Source «GitHub Actions» e rilancia questo lavoro."; fi
+      # Il sito è già pronto così com'è: nessuna costruzione, si pubblica la cartella
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.pages.outputs.acceso == 'si'
+        with:
+          path: sito
+
+  sito:
+    needs: controlli
+    if: needs.controlli.outputs.sito == 'si'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - id: pubblica
+        uses: actions/deploy-pages@v4
+
+  # Le stesse prove che si fanno sul computer, con il Chrome già installato sui server di GitHub
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install playwright==1.63.0
+      - run: sudo apt-get install -y -q ffmpeg
+      - name: Prove nel browser
+        run: npm run test:e2e

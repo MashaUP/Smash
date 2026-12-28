@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nome">Smash!</string>
+  <color name="fondo">#0a1019</color>
+  <color name="icona_fondo">#0d1522</color>
+  <style name="Smash" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/fondo</item>
+    <item name="android:statusBarColor">@color/fondo</item>
+    <item name="android:navigationBarColor">@color/fondo</item>
+  </style>
+</resources>

@@ -1,0 +1,30 @@
+{
+  "name": "smash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smash!: due pulsanti, Smash e Pass, e il suono parte all'istante. Soundboard, giochi di gruppo e classifiche, nel browser e su Android.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "servi": "node scripts/servi.mjs",
+    "prepara": "node scripts/prepara.mjs",
+    "check": "node scripts/check.mjs",
+    "lint": "eslint .",
+    "unita": "node --test --test-reporter=spec \"tests/unita/*.test.js\"",
+    "test": "npm run check && npm run lint && npm run unita",
+    "test:android": "node tests/android/prove.mjs",
+    "test:telefono": "node tests/android/telefono.mjs",
+    "test:e2e": "python3 tests/e2e/prove.py",
+    "apk": "node scripts/apk.mjs",
+    "package": "node scripts/pacchetto.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "fake-indexeddb": "6.2.9",
+    "globals": "17.15.1"
+  }
+}

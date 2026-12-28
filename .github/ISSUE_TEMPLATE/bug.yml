@@ -1,0 +1,57 @@
+name: Segnala un problema
+description: Qualcosa in Smash! non funziona come dovrebbe.
+title: "[Problema] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie! Prima di inviare: in **Impostazioni** premi «Copia il report» e incollalo qui sotto.
+        Il report non contiene nomi, titoli o file. Nelle schermate, controlla che non si vedano nomi che non vuoi rendere pubblici.
+  - type: input
+    id: versione
+    attributes:
+      label: Versione
+      description: La trovi in Impostazioni, alla voce «Cerca aggiornamento».
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: dove
+    attributes:
+      label: Dove la usi
+      options:
+        - Sito nel browser
+        - Sito installato come app
+        - App Android (APK)
+    validations:
+      required: true
+  - type: input
+    id: dispositivo
+    attributes:
+      label: Dispositivo e browser
+      placeholder: "Pixel 8, Android 16 — oppure Windows 11, Chrome 145"
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Che cosa è successo
+      description: Che cosa hai fatto, che cosa ti aspettavi e che cosa è successo invece. Se è un problema di audio, scrivi anche se usavi cuffie Bluetooth.
+      placeholder: |
+        1. Ho aperto…
+        2. Ho premuto…
+        3. Mi aspettavo… invece…
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report diagnostico
+      description: Impostazioni › «Copia il report».
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: altro
+    attributes:
+      label: Altro
+      description: Messaggi di errore, schermate, da quando succede.

@@ -1,0 +1,47 @@
+# Le funzioni essenziali su Firefox, Edge e Safari vero (su un Mac di GitHub).
+# Si lancia a mano: Actions › Altri browser › Run workflow. Non blocca niente: serve a sapere come va.
+name: Altri browser
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            sistema: ubuntu-24.04
+          - browser: edge
+            sistema: windows-2025
+          - browser: safari
+            sistema: macos-15
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install selenium==4.55.0
+      - name: Safari accetta di farsi guidare
+        if: matrix.browser == 'safari'
+        run: sudo safaridriver --enable
+      - name: Una scheda audio finta
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q pulseaudio pulseaudio-utils ffmpeg
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=finta && pactl set-default-sink finta
+          nohup pacat --latency-msec=15 /dev/zero > /dev/null 2>&1 &
+      - name: Prove
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/altri-browser/prove.py ${{ matrix.browser }}

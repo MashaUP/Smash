@@ -1,0 +1,29 @@
+name: Proponi un'idea
+description: Una funzione nuova o un miglioramento per Smash!.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie! Due cose non cambieranno: la Home resta «apri, premi, ascolta», e i tuoi audio restano sul tuo dispositivo.
+        Se proponi un suono, deve essere fatto da te o con una licenza che permetta di usarlo: niente clip da film, canzoni, giochi o programmi TV.
+  - type: textarea
+    id: bisogno
+    attributes:
+      label: Che cosa vorresti fare
+      description: Il bisogno o il fastidio di oggi, con un esempio concreto.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Come te lo immagini
+      description: In quale parte (Home, Soundboard, Gruppo, Impostazioni) e come funzionerebbe.
+    validations:
+      required: true
+  - type: input
+    id: versione
+    attributes:
+      label: Versione che usi
+      placeholder: "1.0.0"
