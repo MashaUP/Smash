@@ -66,16 +66,18 @@ def a_caso(a, seme, secondi, tocco):
             elif x < .86: w, h = r.randrange(300), r.randrange(300); g.mouse.move(w + 40, h + 100); g.mouse.down(); g.mouse.move(w + r.randrange(-60, 90), h + r.randrange(300), steps=4); g.mouse.up()
             elif x < .90: g.keyboard.type(r.choice(('Zoe', 'Ma, Pa', '🔔', '<b>x</b>', 'nome lunghissimo ' * 5)))
             elif x < .92: g.reload(); g.wait_for_selector('html[data-suoni]', state='attached')
-            elif x < .95: g.go_back(timeout=500, wait_until='commit')
+            elif x < .95:
+                g.go_back(timeout=500, wait_until='commit')
+                if not g.url.startswith(a.base): g.goto(a.base); g.wait_for_selector('html[data-suoni]', state='attached') # indietro fino a uscire dall'app: si riapre
             else: a.fermo(r.choice((10, 60, 250)))
         except Exception as e:
             if isinstance(e, TypeError) and 'subscriptable' in str(e): continue
             if 'Timeout' not in str(e) and 'not visible' not in str(e) and 'outside of the viewport' not in str(e) and 'detached' not in str(e) and 'not attached' not in str(e): raise
     g.set_default_timeout(30000); return n
-BATTITO = "(() => { let u = performance.now(); setInterval(() => { const o = performance.now(); if (document.visibilityState === 'visible') sessionStorage.fermo = Math.max(sessionStorage.fermo ?? 0, o - u); u = o; }, 50); })();"
+BATTITO = "(() => { if (!location.protocol.startsWith('http')) return; let u = performance.now(); setInterval(() => { const o = performance.now(); if (document.visibilityState === 'visible') sessionStorage.fermo = Math.max(sessionStorage.fermo ?? 0, o - u); u = o; }, 50); })();"
 for _seme in range(1, 7):
     @prova(f'uso a caso per venti secondi, giro {_seme}: niente errori e l’app è viva', telefono=_seme % 2 == 0, contesto={'accept_downloads': True})
     def _(a, seme=_seme):
-        a.g.on('filechooser', lambda f: None); a.g.on('dialog', lambda d: d.accept()); a.c.on('page', lambda q: q.close()); a.c.route(re.compile(r'^https?://(?!localhost)'), lambda r: r.abort()); a.c.add_init_script(BATTITO); a.ricarica(); n = a_caso(a, seme, 20, seme % 2 == 0); vero(n > 60, f'solo {n} azioni'); fermo = a.js('() => Number(sessionStorage.fermo ?? 0)'); vero(fermo < 1500, f'la pagina è rimasta ferma {fermo:.0f} ms'); a.g.set_viewport_size({'width': 390, 'height': 844}); a.g.goto('about:blank'); a.g.goto(a.base); a.g.bring_to_front(); a.g.wait_for_selector('html[data-suoni]', state='attached'); a.fermo(100)
+        a.g.on('filechooser', lambda f: None); a.g.on('dialog', lambda d: d.accept()); a.c.on('page', lambda q: q.close()); a.c.route(re.compile(r'^https?://(?!localhost)'), lambda r: r.abort()); a.c.add_init_script(BATTITO); a.ricarica(); n = a_caso(a, seme, 20, seme % 2 == 0); vero(n > 60, f'solo {n} azioni'); a.g.set_viewport_size({'width': 390, 'height': 844}); a.g.goto('about:blank'); a.g.goto(a.base); a.g.bring_to_front(); a.g.wait_for_selector('html[data-suoni]', state='attached'); a.fermo(100); fermo = a.js('() => Number(sessionStorage.fermo ?? 0)'); vero(fermo < 1500, f'la pagina è rimasta ferma {fermo:.0f} ms')
         if a.g.locator('dialog[open]').count(): a.g.keyboard.press('Escape'); a.fermo(100)
         c = a.conti(); a.premi('smash').fermo(150); vero(a.conti()[0] == c[0] + 1, (c, a.conti())); vero(a.js("async () => { const { app } = await import(new URL('js/contesto.js', document.baseURI)), S = await import(new URL('js/nucleo/schema.js', document.baseURI)); const m = Object.keys(S.DOCUMENTI ?? S.PULISCI); return m.every((k) => JSON.stringify(S.PULISCI[k](app.stato.leggi(k))) === JSON.stringify(app.stato.leggi(k))); }"), 'i dati sono sani')

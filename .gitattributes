@@ -1,0 +1,6 @@
+# Gli stessi byte su ogni computer. Con gli a capo di Windows le impronte in sito/sw.js non tornerebbero, e l'app non funzionerebbe più senza rete
+* text=auto eol=lf
+*.mp3 binary
+*.woff2 binary
+*.png binary
+*.jpg binary

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { eWebhook, manda, messaggio, testoPerDiscord } from '../../scripts/annuncio.mjs';
-import { codice } from '../../scripts/apk.mjs';
+import { codice, scegli } from '../../scripts/apk.mjs';
 
 const R = { tagName: 'v1.2.0', name: 'Smash! 1.2.0', body: 'Più suoni.', url: 'https://github.com/MashaUP/Smash/releases/tag/v1.2.0', assets: [{ name: 'Smash.apk', size: 1890000 }, { name: 'Smash.apk.sha256' }] };
 test('il numero di versione per Android cresce sempre, nell’ordine giusto', () => { const v = ['0.9.9', '1.0.0', '1.0.1', '1.1.0', '1.10.0', '1.99.99', '2.0.0', '12.3.4'].map(codice); assert.deepEqual(v, [...v].sort((a, b) => a - b)); assert.equal(new Set(v).size, v.length); assert.equal(codice('1.0.0'), 10000); for (const x of ['1.0', '1.100.0', '1.0.100', 'x.y.z', '-1.0.0']) assert.throws(() => codice(x)); });
@@ -16,3 +17,14 @@ test('annuncio: aspetta quando Discord lo chiede, non ripete dopo un errore', as
   n = 0; const e = await manda({}, 'https://x', { prendi: async () => { n++; return { status: 500, headers: new Headers() }; } }); assert.equal(e.bene, false); assert.equal(n, 1); assert.match((await manda({}, 'https://x', { prendi: async () => { throw new TypeError('rete'); } })).perche, /Guarda nel canale/); assert.match((await manda({}, 'https://x', { prendi: async () => ({ status: 404, headers: new Headers() }) })).perche, /webhook/);
 });
 test('si riconosce solo un vero webhook di Discord', () => { assert.ok(eWebhook('https://discord.com/api/webhooks/123/abc-D_e')); for (const u of ['http://discord.com/api/webhooks/1/a', 'https://discord.com.example/api/webhooks/1/a', 'https://discord.com/channels/1/2', '']) assert.ok(!eWebhook(u), u); });
+const WORKFLOW = new URL('../../.github/workflows/', import.meta.url), leggi = (f) => readFileSync(new URL(f, WORKFLOW), 'utf8');
+test('workflow: prima di installare un pacchetto si aggiorna l’elenco, che sui server di GitHub è vecchio (se no: 404, codice 100)', () => {
+  let trovati = 0; for (const f of readdirSync(WORKFLOW)) for (const passo of leggi(f).split(/\n {6}- /)) if (passo.includes('apt-get install')) { trovati++; assert.ok(passo.includes('apt-get update') && passo.indexOf('apt-get update') < passo.indexOf('apt-get install'), `${f}: manca «apt-get update» prima di «${passo.split('\n')[0]}»`); }
+  assert.ok(trovati > 0);
+});
+test('APK: tra le piattaforme installate si usa quella dichiarata, mai una beta o un’estensione', () => {
+  const github = ['android-34', 'android-34-ext10', 'android-34-ext8', 'android-35', 'android-35-ext14', 'android-36', 'android-36-ext19', 'android-36.1', 'android-37.0', 'android-37.2', 'android-37.2-beta1', 'android-37.2-beta3']; // com'erano sul server il 29/11/2026
+  for (const l of [github, [...github].reverse()]) { assert.equal(scegli(l, 'android-35'), 'android-35'); assert.equal(scegli(l.filter((n) => !n.startsWith('android-35')), 'android-35'), 'android-37.2'); assert.equal(scegli(l), 'android-37.2'); }
+  assert.equal(scegli(['android-9', 'android-23', 'android-10']), 'android-23'); assert.equal(scegli(['35.0.1', '36.0.0-rc1', '36.0.0', '9.0.0']), '36.0.0'); assert.equal(scegli(['android-37.2-beta3']), undefined);
+});
+test('gli a capo sono gli stessi su ogni computer: il service worker controlla l’impronta di ogni file', () => { assert.match(readFileSync(new URL('../../.gitattributes', import.meta.url), 'utf8'), /^\* text=auto eol=lf$/m); });

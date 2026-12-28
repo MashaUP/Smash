@@ -1,12 +1,12 @@
 from banco import *
 
-@prova('Smash suona Smash e conta uno')
+@prova('Smash suona Smash e conta uno', fredda=True)
 def _(a): a.premi('smash').fermo(100); uguale(a.partiti(), ['smash-lui']); uguale(a.conti(), [1, 0, 0, 0])
-@prova('Pass suona Pass e conta uno')
+@prova('Pass suona Pass e conta uno', fredda=True)
 def _(a): a.premi('pass').fermo(100); uguale(a.partiti(), ['pass-lui']); uguale(a.conti(), [0, 1, 0, 0])
 @prova('il suono esce davvero dagli altoparlanti, e non gracchia')
 def _(a): a.premi('smash', 20); m = a.livello(500); vero(0.15 < m <= 1.0, f'livello in uscita {m:.2f}')
-@prova('al tocco, con il dito', telefono=True)
+@prova('al tocco, con il dito', telefono=True, fredda=True)
 def _(a): a.tasto('smash').tap(); a.tasto('pass').tap(); a.fermo(120); uguale(a.partiti(), ['smash-lui', 'pass-lui']); uguale(a.conti(), [1, 1, 0, 0])
 @prova('tenere premuto: solo Mega Smash, niente Smash prima né dopo')
 def _(a): a.premi('smash', 900).fermo(200); uguale(a.partiti(), ['mega-smash-classic']); uguale(a.conti(), [0, 0, 1, 0])
@@ -52,7 +52,7 @@ def _(a):
     a.vai('impostazioni'); c = a.g.get_by_role('slider', name=re.compile('Quanto tenere')); c.focus(); [a.g.keyboard.press('ArrowRight') for _ in range(10)]; finche(lambda: '1,00 s' in a.g.locator('.colonne').inner_text(), 'la soglia segna 1 s'); a.vai('home'); a.premi('smash', 700).fermo(100); uguale(a.partiti(), ['smash-lui']); a.premi('smash', 1200).fermo(100); uguale(a.partiti()[-1], 'mega-smash-classic')
 @prova('pulsanti Mega separati, per chi non può tenere premuto')
 def _(a): a.vai('impostazioni'); a.g.get_by_role('switch', name=re.compile('Pulsanti Mega separati')).check(force=True); a.vai('home'); a.bottone('Mega Smash').click(); a.bottone('Mega Pass').click(); a.fermo(100); uguale(a.partiti(), ['mega-smash-classic', 'mega-pass-classic']); uguale(a.conti(), [0, 0, 1, 1])
-@prova('prima di toccare qualcosa il browser tiene fermo l’audio: l’app non protesta, e il primo tocco suona', apri=False)
+@prova('prima di toccare qualcosa il browser tiene fermo l’audio: l’app non protesta, e il primo tocco suona', apri=False, fredda=True)
 def _(a):
     # Playwright, quando legge la pagina, finge un gesto di chi la usa: qui si passa dal protocollo del browser, dicendogli di non farlo
     g = a.pagina(); g.goto(a.base); time.sleep(2); c = a.c.new_cdp_session(g); leggi = lambda e: c.send('Runtime.evaluate', {'expression': e, 'returnByValue': True, 'userGesture': False})['result']['value']
@@ -100,4 +100,4 @@ def _(a): a.premi('smash', 800); a.bottone('Ferma il suono').click(); a.fermo(15
 @prova('cinquecento pressioni: niente resta in memoria')
 def _(a):
     a.premi('smash').fermo(900); c = a.c.new_cdp_session(a.g); c.send('HeapProfiler.collectGarbage'); prima = c.send('Runtime.getHeapUsage')['usedSize']
-    a.js("""async () => { const t = [...document.querySelectorAll('.tastone')]; for (let i = 0; i < 500; i++) { const e = t[i % 2], r = e.getBoundingClientRect(), o = { pointerId: 50 + (i % 9), button: 0, clientX: r.x + 50, clientY: r.y + 50, bubbles: true, pointerType: 'touch' }; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); if (i % 4 === 0) await new Promise((k) => setTimeout(k, 8)); } }"""); a.fermo(1500); uguale(a.conti()[:2], [251, 250]); uguale(a.suonano(), 0); a.js('() => { __partiti.length = 0; }'); c.send('HeapProfiler.collectGarbage'); dopo = c.send('Runtime.getHeapUsage')['usedSize']; vero(dopo - prima < 2.5e6, f'memoria cresciuta di {(dopo - prima) / 1e6:.1f} MB')
+    a.js("""async () => { const t = [...document.querySelectorAll('.tastone')]; for (let i = 0; i < 500; i++) { const e = t[i % 2], r = e.getBoundingClientRect(), o = { pointerId: 50 + (i % 9), button: 0, clientX: r.x + 50, clientY: r.y + 50, bubbles: true, pointerType: 'touch' }; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); if (i % 4 === 0) await new Promise((k) => setTimeout(k, 8)); } }"""); a.finiti(); uguale(a.conti()[:2], [251, 250]); a.js('() => { __partiti.length = 0; }'); c.send('HeapProfiler.collectGarbage'); dopo = c.send('Runtime.getHeapUsage')['usedSize']; vero(dopo - prima < 2.5e6, f'memoria cresciuta di {(dopo - prima) / 1e6:.1f} MB')

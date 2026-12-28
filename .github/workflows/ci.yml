@@ -77,6 +77,8 @@ jobs:
         with:
           python-version: '3.13'
       - run: pip install playwright==1.63.0
-      - run: sudo apt-get install -y -q ffmpeg
+      # L'elenco dei pacchetti sui server di GitHub è vecchio: senza «update» chiede versioni che non esistono più (404) e si ferma
+      - name: ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: Prove nel browser
         run: npm run test:e2e

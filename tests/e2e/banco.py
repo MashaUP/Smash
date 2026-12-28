@@ -27,6 +27,9 @@ class App:
         self.g.goto(self.base + dove)
         if attendi: self.g.wait_for_selector('html[data-suoni]', state='attached', timeout=20000)
         return self
+    def sveglia(self):
+        """Dà al browser il permesso di suonare senza toccare niente, e aspetta che l'audio sia sveglio: su una macchina carica ci mette un po', e la prova parlerebbe di quello."""
+        c = self.c.new_cdp_session(self.g); c.send('Runtime.evaluate', {'expression': '__contesti.at(-1)?.resume()', 'userGesture': True, 'awaitPromise': True}); c.detach(); finche(lambda: self.js("() => __contesti.at(-1)?.state === 'running'"), "l'audio si sveglia", 10); return self
     def ricarica(self): self.g.reload(); self.g.wait_for_selector('html[data-suoni]', state='attached'); return self
     def vai(self, dove): self.g.locator(f'.nav a[href="#{dove}"]').click(); self.g.wait_for_timeout(80); return self
     def js(self, f, a=None): return self.g.evaluate(f, a)
@@ -62,6 +65,7 @@ class App:
         return r
     def silenzio(self): self.js('() => { __partiti.length = 0; }'); return self
     def suonano(self): return self.js('() => __vivi')
+    def finiti(self, s=10): finche(lambda: self.suonano() == 0, 'tutti i suoni finiscono', s); return self
     def livello(self, ms=400):
         """Il picco in uscita nei prossimi ms millesimi."""
         m, fine = 0.0, time.time() + ms / 1000
@@ -87,7 +91,7 @@ def corri(filtri):
                 if o.get('sola'): f(p, server, tmp)
                 else:
                     c = b.new_context(**{'locale': 'it-IT', 'timezone_id': 'Europe/Rome', 'service_workers': 'block', 'accept_downloads': True, **(TELEFONO if o.get('telefono') else COMPUTER), **o.get('contesto', {})}); c.add_init_script(ORECCHIO)
-                    c.route('https://raw.githubusercontent.com/**', o['github'] if 'github' in o else lambda r: r.fulfill(status=404)); a = App(c, server.base, errori); a.tmp = tmp; a.apri(o.get('dove', '')) if o.get('apri', True) else None; f(a)
+                    c.route('https://raw.githubusercontent.com/**', o['github'] if 'github' in o else lambda r: r.fulfill(status=404)); a = App(c, server.base, errori); a.tmp = tmp; a.apri(o.get('dove', '')) if o.get('apri', True) else None; a.sveglia() if o.get('apri', True) and not o.get('fredda') else None; f(a)
                 assert not errori or o.get('errori'), '; '.join(errori[:3]); ok += 1; print(f'  ✔ {titolo} ({time.time() - q:.1f} s)', flush=True)
             except Exception as e:
                 ko.append(titolo); print(f'  ✖ {titolo}\n      ' + ('\n      '.join(str(e).strip().split('\n')[:14])), flush=True)

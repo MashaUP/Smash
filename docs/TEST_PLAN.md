@@ -34,16 +34,17 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 
 | Prova | Dove | Esito |
 | --- | --- | --- |
-| Unità | Node 22 | 132 su 132 |
+| Unità | Node 22 | 135 su 135 |
 | App intera (`1` – `8`) | Chrome 159 senza finestra, su Linux; telefono e tablet simulati | 144 su 144 |
 | Funzioni essenziali | Firefox 162, su Linux | 10 su 10 |
 | Funzioni essenziali | WebKitGTK 2.52, il motore di Safari su Linux. **Non è Safari** | 10 su 10 |
 | Codice Android | Java 21 con un Android finto | 26 su 26 |
 | APK | Costruito e riletto: firma, permessi, file identici al sito | Riuscito |
+| Controlli, unità, codice Android | Sui server di GitHub (CI, lavoro `controlli`) | Riusciti |
 | Resistenza | 6000 pressioni di fila, poi sei minuti di uso a caso | Conti esatti, memoria ferma tra 3 e 4 MB, nessun errore |
 | Voci | Riconoscitore vocale, 42 parole simili | 26 su 26 |
 
-**Non provato:** telefoni veri, emulatori Android, Safari su iPhone o Mac, Edge, i lavori di GitHub Actions, i suoni ascoltati da una persona.
+**Non provato:** telefoni veri, emulatori Android, Safari su iPhone o Mac, Edge, i lavori «App Android», «Altri browser» e «Release» di GitHub Actions, i suoni ascoltati da una persona.
 
 ## Da provare a mano
 

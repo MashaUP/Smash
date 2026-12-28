@@ -40,8 +40,8 @@ def _(a):
 @prova('più suoni insieme: sovrapposti, uno solo, in coda', dove='#soundboard')
 def _(a):
     pad(a, 'Bruh').click(); pad(a, 'Wow').click(); a.fermo(60); uguale(a.suonano(), 2); a.g.locator('.ferma-tutto').click(); conf(a); a.finestra().locator('.opzione', has_text='Uno solo').click(); a.bottone('Chiudi').click(); a.fermo(150); a.silenzio(); pad(a, 'Bruh').click(); pad(a, 'Wow').click(); a.fermo(120); uguale(a.suonano(), 1); a.g.locator('.ferma-tutto').click()
-    conf(a); a.finestra().locator('.opzione', has_text='In coda').click(); a.bottone('Chiudi').click(); a.fermo(150); a.silenzio(); pad(a, 'Bonk').click(); pad(a, 'Bruh').click(); pad(a, 'Wow').click(); a.fermo(60); uguale(a.partiti(), ['bonk']); finche(lambda: a.partiti() == ['bonk', 'bruh', 'wow'], 'uno dopo l’altro, in ordine', 6)
-    a.g.locator('.ferma-tutto').click(); a.fermo(120); a.silenzio(); pad(a, 'Bonk').click(); pad(a, 'Bruh').click(); a.g.locator('.ferma-tutto').click(); a.fermo(1200); uguale(a.partiti(), ['bonk'], 'lo Stop svuota la coda'); uguale(a.suonano(), 0)
+    conf(a); a.finestra().locator('.opzione', has_text='In coda').click(); a.bottone('Chiudi').click(); a.fermo(150); a.silenzio(); pad(a, 'Trombetta').click(); pad(a, 'Bonk').click(); pad(a, 'Bruh').click(); a.fermo(60); uguale(a.partiti(), ['trombetta']); finche(lambda: a.partiti() == ['trombetta', 'bonk', 'bruh'], 'uno dopo l’altro, in ordine', 12)
+    a.g.locator('.ferma-tutto').click(); a.fermo(120); a.silenzio(); pad(a, 'Applausi').click(); pad(a, 'Bruh').click(); a.g.locator('.ferma-tutto').click(); a.finiti(); a.fermo(400); uguale(a.partiti(), ['applausi'], 'lo Stop svuota la coda'); uguale(a.suonano(), 0)
 @prova('dimensione: compatta, normale, grande; niente cambia nei dati e nessun pulsante è troppo piccolo', dove='#soundboard', telefono=True)
 def _(a):
     prima = nomi(a); larghi = []

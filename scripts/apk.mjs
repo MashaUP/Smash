@@ -12,6 +12,11 @@ const RADICE = resolve(import.meta.dirname, '..'), ANDROID = join(RADICE, 'andro
 export const APP = 'io.github.mashaup.smash', MINIMO = 26, MIRATO = 35, PERMESSI = ['android.permission.INTERNET', 'android.permission.REQUEST_INSTALL_PACKAGES', 'android.permission.VIBRATE'];
 /** 1.4.2 → 10402. Android confronta questo numero per sapere quale versione è più nuova. */
 export const codice = (v) => { const [a, b, c] = v.split('.').map(Number); if ([a, b, c].some((n) => !Number.isInteger(n) || n < 0) || b > 99 || c > 99) throw new Error(`versione non valida: ${v}`); return a * 10000 + b * 100 + c; };
+/** Quale scegliere tra le piattaforme (o gli strumenti) installati: quella chiesta, così l'APK esce uguale ovunque; se manca, la più nuova. Mai una beta o un'estensione: GitHub le installa insieme alle altre. */
+export function scegli(nomi, chiesta) {
+  const numero = (n) => n.replace(/^android-/, '').split('.').map(Number), stabili = nomi.filter((n) => /^(android-)?\d+(\.\d+)*$/.test(n)); if (stabili.includes(chiesta)) return chiesta;
+  return stabili.sort((x, y) => { const a = numero(x), b = numero(y); for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) - (b[i] ?? 0); return 0; }).at(-1);
+}
 const fuori = (f) => /^(sw\.js|manifest\.webmanifest|icone\/(schermata-|anteprima|apple-))/.test(f); // nell'APK non servono: niente service worker, niente installazione, niente anteprime
 const elenca = (d, base = d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? elenca(join(d, e.name), base) : [relative(base, join(d, e.name)).replaceAll('\\', '/')])).sort();
 const impronta = (b) => createHash('sha256').update(b).digest('hex');
@@ -19,8 +24,8 @@ const impronta = (b) => createHash('sha256').update(b).digest('hex');
 function trovaStrumenti() {
   const manca = [], esiste = (c) => !spawnSync(WIN ? 'where' : 'which', [c], { stdio: 'ignore' }).status;
   const sdk = [AMB.ANDROID_HOME, AMB.ANDROID_SDK_ROOT, WIN ? join(AMB.LOCALAPPDATA ?? homedir(), 'Android/Sdk') : join(homedir(), 'Library/Android/sdk'), join(homedir(), 'Android/Sdk'), '/usr/lib/android-sdk'].find((d) => d && existsSync(join(d, 'platforms')));
-  const numero = (n) => n.replace(/^android-/, '').split('.').map(Number), ultimo = (d, buono) => (existsSync(d) ? readdirSync(d).filter((n) => /^(android-)?\d/.test(n) && existsSync(join(d, n, buono))).sort((x, y) => { const a = numero(x), b = numero(y); for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) - (b[i] ?? 0); return 0; }).at(-1) : undefined);
-  const piattaforma = sdk && ultimo(join(sdk, 'platforms'), 'android.jar'), costruzione = sdk && ultimo(join(sdk, 'build-tools'), WIN ? 'aapt2.exe' : 'aapt2');
+  const presente = (d, buono, chiesta) => (existsSync(d) ? scegli(readdirSync(d).filter((n) => existsSync(join(d, n, buono))), chiesta) : undefined);
+  const piattaforma = sdk && presente(join(sdk, 'platforms'), 'android.jar', `android-${MIRATO}`), costruzione = sdk && presente(join(sdk, 'build-tools'), WIN ? 'aapt2.exe' : 'aapt2');
   if (!piattaforma) manca.push('l’Android SDK con almeno una piattaforma (Android Studio › Settings › Android SDK), oppure imposta ANDROID_HOME');
   const strumento = (nome, est = '') => { const p = costruzione && join(sdk, 'build-tools', costruzione, `${nome}${WIN ? est : ''}`); return p && existsSync(p) ? p : esiste(nome) ? nome : (manca.push(nome), nome); };
   const t = { jar: piattaforma && join(sdk, 'platforms', piattaforma, 'android.jar'), piattaforma, aapt2: strumento('aapt2', '.exe'), zipalign: strumento('zipalign', '.exe'), apksigner: strumento('apksigner', '.bat') };
@@ -46,8 +51,9 @@ function costruisci() {
     lancia(t.aapt2, ['link', '-o', via('base.apk'), '-I', t.jar, '--manifest', join(ANDROID, 'AndroidManifest.xml'), '-A', via('assets'), '--java', via('gen'), '--min-sdk-version', String(MINIMO), '--target-sdk-version', String(MIRATO), '--version-code', String(codice(version)), '--version-name', version, '--auto-add-overlay', via('res.zip')]);
     // 3. Java → dex
     const java = (d) => elenca(d).filter((f) => f.endsWith('.java')).map((f) => join(d, f)), javac = (esce, classi, ...file) => { mkdirSync(esce, { recursive: true }); lancia('javac', ['-source', '8', '-target', '8', '-encoding', 'UTF-8', '-g:source,lines', '-proc:none', '-bootclasspath', t.jar, ...(classi ? ['-classpath', classi] : []), '-d', esce, ...file]); };
-    javac(via('finti'), null, ...java(join(ANDROID, 'finti'))); javac(via('classi'), via('finti'), ...java(join(ANDROID, 'java')), ...java(via('gen'))); mkdirSync(via('dex'));
-    if (t.dx) lancia(t.dx, ['--dex', `--min-sdk-version=${MINIMO}`, `--output=${via('dex/classes.dex')}`, via('classi')]); else lancia(t.d8, ['--release', '--min-api', String(MINIMO), '--lib', t.jar, '--classpath', via('finti'), '--output', via('dex'), ...elenca(via('classi')).map((f) => via('classi', f))]);
+    const vecchia = Number(/\d+/.exec(t.piattaforma)[0]) < MINIMO; if (vecchia) javac(via('finti'), null, ...java(join(ANDROID, 'finti'))); // una classe che le piattaforme prima della 26 non hanno: serve solo a compilare
+    javac(via('classi'), vecchia ? via('finti') : null, ...java(join(ANDROID, 'java')), ...java(via('gen'))); mkdirSync(via('dex'));
+    if (t.dx) lancia(t.dx, ['--dex', `--min-sdk-version=${MINIMO}`, `--output=${via('dex/classes.dex')}`, via('classi')]); else lancia(t.d8, ['--release', '--min-api', String(MINIMO), '--lib', t.jar, ...(vecchia ? ['--classpath', via('finti')] : []), '--output', via('dex'), ...elenca(via('classi')).map((f) => via('classi', f))]);
     lancia('zip', ['-q', '-X', '-j', via('base.apk'), via('dex/classes.dex')]); lancia(t.zipalign, ['-f', '-p', '4', via('base.apk'), via('allineato.apk')]);
     // 4. Firma
     let chiave = AMB.ANDROID_KEYSTORE_FILE ? resolve(AMB.ANDROID_KEYSTORE_FILE) : ''; if (!chiave && AMB.ANDROID_KEYSTORE_B64?.trim()) { chiave = via('chiave.jks'); writeFileSync(chiave, Buffer.from(AMB.ANDROID_KEYSTORE_B64.replace(/\s/g, ''), 'base64'), { mode: 0o600 }); }

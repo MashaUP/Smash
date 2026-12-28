@@ -11,7 +11,7 @@ execFileSync(process.execPath, [join(RADICE, 'scripts/check.mjs')], { stdio: 'in
 /** Ciò che si ricrea da solo, o che non deve uscire dal computer. */
 const SALTA = new Set(['node_modules', 'dist', '.git', '.idea', '.vscode', '__pycache__', '.DS_Store', 'Thumbs.db']), VIA = [/\.(jks|keystore|p12|pfx|apk|aab|log|pyc)$/, /(^|\/)\.env/];
 const tutti = (d = RADICE) => readdirSync(d).sort().flatMap((n) => { const p = join(d, n), r = relative(RADICE, p).replaceAll('\\', '/'); if (SALTA.has(n) || VIA.some((x) => x.test(r))) return []; return statSync(p).isDirectory() ? tutti(p) : [r]; }), file = tutti();
-for (const f of ['README.md', 'LICENSE', 'package.json', 'package-lock.json', 'version.json', 'links.json', 'sito/index.html', 'sito/sw.js', 'sito/js/avvio.js', 'sito/suoni/smash-lui.mp3', 'android/AndroidManifest.xml', 'android/java/io/github/mashaup/smash/Smash.java', '.github/workflows/ci.yml', '.github/workflows/apk.yml', '.github/workflows/release.yml', '.gitignore']) if (!file.includes(f)) throw new Error(`Nel pacchetto manca ${f}`);
+for (const f of ['README.md', 'LICENSE', 'package.json', 'package-lock.json', 'version.json', 'links.json', 'sito/index.html', 'sito/sw.js', 'sito/js/avvio.js', 'sito/suoni/smash-lui.mp3', 'android/AndroidManifest.xml', 'android/java/io/github/mashaup/smash/Smash.java', '.github/workflows/ci.yml', '.github/workflows/apk.yml', '.github/workflows/release.yml', '.gitignore', '.gitattributes']) if (!file.includes(f)) throw new Error(`Nel pacchetto manca ${f}`);
 
 mkdirSync(join(RADICE, 'dist'), { recursive: true }); rmSync(FUORI, { force: true });
 writeFileSync(FUORI, Buffer.concat(creaZip(file.map((f) => ({ nome: `${NOME}/${f}`, dati: new Uint8Array(readFileSync(join(RADICE, f))) })))));
