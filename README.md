@@ -67,8 +67,9 @@ L'app Android chiede tre permessi: vibrazione, rete, e «installare app» per co
 | Dove | Come |
 | --- | --- |
 | Chrome 159 | Tutte le prove, dal telefono piccolo alla TV |
-| Firefox 162, WebKit 2.52 (il motore di Safari) | Le funzioni essenziali, su Linux |
-| Edge, Safari, iPhone, telefoni Android veri | **Non ancora.** Le prove sono pronte da lanciare: [piano delle prove](docs/TEST_PLAN.md) |
+| Firefox su Linux, Edge su Windows, Safari su Mac | Le funzioni essenziali |
+| L'APK con Android 15, su un emulatore | Si installa, si apre, conta, si gira, si riapre, funziona senza rete |
+| iPhone e telefoni Android veri | **Non ancora.** Che cosa guardare: [piano delle prove](docs/TEST_PLAN.md#da-provare-a-mano) |
 
 ## Per chi programma
 

@@ -2,18 +2,22 @@
 
 La stessa app del sito, con gli stessi file, dentro un guscio di cinque classi Java. Funziona senza rete dal primo avvio. Perché è fatta così: [ARCHITECTURE.md](ARCHITECTURE.md#scelte-e-perché).
 
-**Stato, 28 dicembre 2026.** L'APK si costruisce e supera i controlli sul file. **Non è mai stato aperto su un telefono o su un emulatore.** Il codice Java è stato provato fuori da Android, le pagine in Chrome. La prima cosa da fare è [provarlo](#provarlo-su-un-telefono).
+**Stato, 28 dicembre 2026.** GitHub costruisce l'APK, che supera i controlli sul file e, su un emulatore con Android 15, tutte le prove. Con Android 11 e 14 una prova è fallita: [perché, e che cosa è cambiato](TEST_PLAN.md#sui-server-di-github). **Non è mai stato aperto su un telefono vero:** la prima cosa da fare è [provarlo](#provarlo-su-un-telefono).
 
 Serve Android 8.0 o più recente, con «Android System WebView» 111 o più recente (marzo 2023): si aggiorna da solo dal Play Store. Con una versione più vecchia l'app dice che cosa aggiornare.
 
 ## Avere l'APK senza installare niente
 
-1. Nel repository: **Actions › App Android › Run workflow**.
-2. A lavoro finito, in fondo alla pagina scarica **app-android**: uno zip con l'APK e la sua impronta SHA-256.
+**A ogni push** su `main` GitHub costruisce l'APK da solo, in mezzo minuto:
 
-Lo stesso lavoro prova l'app su tre emulatori e lascia le schermate da guardare. Alla pubblicazione di una release parte da solo e allega l'APK.
+1. Nel repository apri **Actions › App Android** e scegli il lavoro più in alto.
+2. Sotto **Artifacts** tocca `Smash-prova.apk` (`Smash.apk`, se c'è la tua chiave). È il file così com'è, senza zip: dal telefono si scarica e si apre. Serve aver fatto l'accesso a GitHub; dopo 30 giorni il file sparisce.
 
-Senza la tua chiave esce `Smash-prova.apk`: si installa, ma ogni costruzione ha una firma diversa e **non si può aggiornare**. Prima di distribuire l'app crea la chiave.
+Intanto tre emulatori, con Android 11, 14 e 15, provano l'app e lasciano le schermate da guardare. Se qualcosa non va, il motivo è scritto nella stessa pagina, sotto **Annotations**. `app-android` è lo stesso APK con la sua impronta: serve agli altri lavori.
+
+**Con una release** l'APK e la sua impronta SHA-256 finiscono da soli tra i file della release, due o tre minuti dopo averla pubblicata.
+
+Senza la tua chiave esce `Smash-prova.apk`: si installa, ma ogni costruzione ha una firma diversa. **Per passare alla seguente bisogna disinstallarla**, e i dati si perdono se prima non salvi un backup. Prima di distribuire l'app crea la chiave.
 
 ## Firma
 

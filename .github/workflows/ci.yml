@@ -44,7 +44,7 @@ jobs:
           tipo="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)"
           if [ "$tipo" = "workflow" ]; then echo "acceso=si" >> "$GITHUB_OUTPUT"; else echo "::warning::Il sito non è stato pubblicato: vai in Settings › Pages, scegli Source «GitHub Actions» e rilancia questo lavoro."; fi
       # Il sito è già pronto così com'è: nessuna costruzione, si pubblica la cartella
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: steps.pages.outputs.acceso == 'si'
         with:
           path: sito
@@ -62,7 +62,7 @@ jobs:
       url: ${{ steps.pubblica.outputs.page_url }}
     steps:
       - id: pubblica
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   # Le stesse prove che si fanno sul computer, con il Chrome già installato sui server di GitHub
   browser:

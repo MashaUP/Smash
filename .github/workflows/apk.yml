@@ -1,26 +1,27 @@
-# Costruisce l'app Android e la prova su un emulatore. Si può lanciare a mano (Actions › App Android › Run workflow):
-# l'APK si scarica dal riepilogo del lavoro. La stessa costruzione la usa release.yml.
+# A ogni push su main costruisce l'app Android e la prova su tre emulatori. Si può anche lanciare a mano (Actions › App Android › Run workflow).
+# L'APK si scarica dalla pagina del lavoro, sotto «Artifacts», già dopo mezzo minuto: gli emulatori non lo fanno aspettare.
+# Con una release la stessa costruzione la chiede release.yml, che mette l'APK tra i file della release.
 #
 # Firma: la chiave non sta nel repository. Servono quattro segreti (come crearli: docs/ANDROID.md).
 # Senza segreti esce «Smash-prova.apk», firmata con una chiave usa e getta: si installa, ma non si può aggiornare.
 name: App Android
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       emulatore:
-        description: Provala anche su tre emulatori (una decina di minuti in più)
+        description: Provala anche su tre emulatori (qualche minuto in più)
         type: boolean
         default: true
+  # Chiamato da release.yml: sempre con «ref», senza emulatori
   workflow_call:
     inputs:
       ref:
-        description: Ramo o tag da costruire
+        description: Tag da costruire
         type: string
-        default: ''
-      emulatore:
-        type: boolean
-        default: false
+        required: true
 
 permissions:
   contents: read
@@ -53,18 +54,42 @@ jobs:
           [ -n "$ANDROID_KEYSTORE_B64" ] || echo "::warning::Manca il segreto ANDROID_KEYSTORE_B64: esce una versione di prova che non si può aggiornare (docs/ANDROID.md)."
           set -o pipefail
           npm run --silent apk | tee "$RUNNER_TEMP/apk.txt"
-          { echo '## App Android'; echo '```'; cat "$RUNNER_TEMP/apk.txt" dist/*.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v5
+      # Per gli altri lavori: l'APK con la sua impronta. Lo prendono gli emulatori qui sotto e release.yml
+      - uses: actions/upload-artifact@v7
         with:
           name: app-android
           path: dist/Smash*.apk*
+          if-no-files-found: error
           retention-days: 30
+      # Per le persone: lo stesso APK senza uno zip intorno, così dal telefono si scarica e si apre. In una release non serve, è già tra i file
+      - name: APK da scaricare
+        id: diretto
+        if: ${{ !inputs.ref }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/Smash*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Riepilogo
+        env:
+          DOVE: ${{ steps.diretto.outputs.artifact-url }}
+        run: |
+          {
+            echo '## App Android'
+            if [ -n "$DOVE" ]; then echo; echo "**[Scarica $(basename dist/Smash*.apk)]($DOVE)** (devi aver fatto l'accesso a GitHub)"; echo; fi
+            echo '```'; cat "$RUNNER_TEMP/apk.txt" dist/Smash*.sha256; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # Prova l'APK appena costruito: si installa, si apre, si preme, si gira, si riapre senza rete. La release non la aspetta.
   # Android 30 ha un WebView del 2020: lì l'app deve dire che va aggiornato, invece di restare ferma
   emulatore:
     needs: apk
-    if: ${{ inputs.emulatore }}
+    if: ${{ github.event_name == 'push' || inputs.emulatore }}
+    # Un push nuovo ferma solo gli emulatori di quello prima, che ormai proverebbero codice vecchio: il suo APK resta
+    concurrency:
+      group: emulatore-${{ matrix.api }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -79,12 +104,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v8
         with:
           name: app-android
           path: dist
@@ -103,7 +126,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
           script: node tests/android/telefono.mjs "$(ls dist/*.apk | head -1)" ${{ matrix.opzioni }} --foto foto
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: schermate-android-${{ matrix.api }}

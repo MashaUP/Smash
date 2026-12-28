@@ -22,6 +22,11 @@ test('workflow: prima di installare un pacchetto si aggiorna l’elenco, che sui
   let trovati = 0; for (const f of readdirSync(WORKFLOW)) for (const passo of leggi(f).split(/\n {6}- /)) if (passo.includes('apt-get install')) { trovati++; assert.ok(passo.includes('apt-get update') && passo.indexOf('apt-get update') < passo.indexOf('apt-get install'), `${f}: manca «apt-get update» prima di «${passo.split('\n')[0]}»`); }
   assert.ok(trovati > 0);
 });
+test('workflow: l’APK si costruisce a ogni push su main, e la release mette tra i suoi file quello costruito per il suo tag', () => {
+  const apk = leggi('apk.yml'), release = leggi('release.yml'), app = (t) => [...t.matchAll(/uses: actions\/(\w+)-artifact@v\d+\n {8}with:\n {10}name: app-android\n {10}path: (\S+)/g)].map((m) => `${m[1]} ${m[2]}`);
+  assert.match(apk, /\non:\n {2}push:\n {4}branches: \[main\]\n/); assert.match(release, /uses: \.\/\.github\/workflows\/apk\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.controlli\.outputs\.tag \}\}\n {4}secrets: inherit/);
+  assert.deepEqual(app(apk), ['upload dist/Smash*.apk*', 'download dist']); assert.deepEqual(app(release), ['download dist']); assert.match(release, /gh release upload "\$TAG" dist\/Smash\*\.apk\* --clobber/); // stesso nome da una parte e dall'altra, o la release resta senza APK
+});
 test('APK: tra le piattaforme installate si usa quella dichiarata, mai una beta o un’estensione', () => {
   const github = ['android-34', 'android-34-ext10', 'android-34-ext8', 'android-35', 'android-35-ext14', 'android-36', 'android-36-ext19', 'android-36.1', 'android-37.0', 'android-37.2', 'android-37.2-beta1', 'android-37.2-beta3']; // com'erano sul server il 29/11/2026
   for (const l of [github, [...github].reverse()]) { assert.equal(scegli(l, 'android-35'), 'android-35'); assert.equal(scegli(l.filter((n) => !n.startsWith('android-35')), 'android-35'), 'android-37.2'); assert.equal(scegli(l), 'android-37.2'); }
