@@ -14,7 +14,7 @@
 
 Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lancia il gruppo 2, `… "voto segreto"` quelle con quelle parole nel titolo.
 
-**Il server delle prove.** La lobby su più telefoni si prova con un Firebase finto (`tests/finto/`): parla il protocollo della libreria ufficiale e applica le regole vere, quelle da incollare in Firebase. Ogni telefono è un browser a sé. Serve a far cadere la rete, perdere risposte, sbagliare gli orologi, barare. Non dice come si comporta Google: quello lo dicono l'emulatore ufficiale e una serata vera.
+**Il server delle prove.** Il server vero non viene mai toccato: nelle prove Chrome non può uscire dal computer. La lobby su più telefoni si prova con un Firebase finto (`tests/finto/`): parla il protocollo della libreria ufficiale e applica le regole vere, quelle da incollare in Firebase. Ogni telefono è un browser a sé. Serve a far cadere la rete, perdere risposte, sbagliare gli orologi, barare. Non dice come si comporta Google: quello lo dicono l'emulatore ufficiale e una serata vera.
 
 **Come ascolta chi non ha orecchie.** Le prove registrano ogni suono che parte davvero dal motore audio: quale file, quando, con che volume, se si ripete, quando si ferma. «Suona quello giusto» vuol dire che dal contesto audio del browser è partito quel file, una volta sola.
 
@@ -28,7 +28,7 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 | `4_dati` | Tutto resta dopo la chiusura; due schede insieme; spazio finito; backup e ripristino; backup rovinato; memoria assente |
 | `5_pwa` | Prima apertura, uso senza rete, importazione senza rete, riavvio, aggiornamento senza perdere dati, download incompleto, installazione |
 | `6_aspetto` | Ogni schermata, nei quattro temi, in dieci formati dal telefono da 320 pixel alla TV, e con il testo al 200%: niente di tagliato, sovrapposto o troppo piccolo da toccare |
-| `7_robustezza` | Uso a caso, tastiera, contrasto elevato, meno animazioni, ritardo tra tocco e suono, iPhone simulato, file mancanti |
+| `7_robustezza` | Uso a caso, tastiera, contrasto elevato, meno animazioni, ritardo tra tocco e suono, telefono affaticato, iPhone simulato, file mancanti |
 | `8_android` | La pagina con il ponte Android simulato: Indietro, audio, pausa, salvataggio, versione nuova, aggiornamento |
 | `9_online` | Più telefoni insieme: entrare con QR, link e codice; classifiche dal vivo, per pulsante, nascoste; pressioni simultanee, rete che cade, risposte perse, annullamenti; votazioni libere, a tempo, a più scelte, in pausa, rivelate insieme; qualsiasi emoji, limiti, barra rapida; poteri dell'host e tentativi di barare; premi, riepilogo, immagine e link; ogni schermata in otto formati |
 | `unita` | Regole di voci, pressione, Soundboard, turni, lobby, conteggi, dati, migrazioni, contrasto dei colori; classifiche, premi, votazioni, emoji, QR, accesso anonimo; **le regole del server, con un attacco per ogni condizione che da sola ferma qualcosa**; i lavori di GitHub; la prova sul telefono, con un telefono finto |
@@ -38,21 +38,41 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 
 | Prova | Dove | Esito |
 | --- | --- | --- |
-| Unità | Node 22 | 224 su 224 |
-| App intera (`1` – `9`) | Chrome 159 senza finestra, su Linux; telefoni e tablet simulati, server finto | 191 su 191. Nell'ultimo giro intero 190: l'altra correva più del limite tra due reazioni, è stata corretta e il gruppo `9` rifatto per intero |
+| Unità | Node 22 | 225 su 225 |
+| App intera (`1` – `9`) | Chrome 159 senza finestra, su Linux; telefoni e tablet simulati, server finto | 193 su 193, in un giro solo |
+| Schermo lento | Le stesse, con ogni ridisegno in ritardo: 80 millesimi per i gruppi `1` – `8`, 200 per la lobby (senza i formati dello schermo e la serata lunga) | 145 su 145 e 39 su 39 |
 | Funzioni essenziali, con una serata nella lobby | WebKitGTK 2.52, il motore di Safari su Linux | 11 su 11 |
 | Regole del server | Motore delle prove: tolta una condizione alla volta, contate quelle la cui mancanza cambia qualcosa per un milione di scritture d'attacco | Una prova se ne accorge 347 volte su 347 |
-| Lobby piena | 30 persone, 56 azioni al secondo, un telefono con il processore rallentato 4 volte | Tutte contate; dal tocco al suono 18 ms; la trentunesima resta fuori |
+| Lobby piena | 30 persone, 56 azioni al secondo, un telefono con il processore rallentato 4 volte | Tutte contate; dal tocco al suono 14 ms di solito, 46 nel caso peggiore; la trentunesima resta fuori |
 | Emoji | Le 5225 dell'elenco ufficiale Unicode 17 | Tutte riconosciute, e accettate dalle regole |
 | Codice Android | Java 21 con un Android finto | 26 su 26 |
 
 **Fatte con la 1.0.0 e non ripetute:** Firefox 162 (10 su 10), Chromium 113, Chromium 83, l'APK costruito e riletto, 6000 pressioni di fila, il riconoscitore vocale sulle voci.
 
-**Non provato:** il server vero di Firebase, l'emulatore ufficiale (il lavoro Regole non è mai partito), telefoni veri, tastiere emoji vere, iPhone; la lobby su più telefoni con Firefox, Edge e Safari; l'APK della 1.1.0; Brave, Samsung Internet; il lavoro Release di GitHub; i suoni ascoltati da una persona.
+**Il server vero di Firebase:** la chiave è riconosciuta da Google e l'app lo chiama all'indirizzo giusto. Una lobby lì sopra non è mai stata aperta.
+
+**Non provato:** le regole sul motore di Google (il lavoro Regole non è ancora arrivato in fondo), telefoni veri, tastiere emoji vere, iPhone; la lobby su più telefoni con Firefox, Edge e Safari, e dall'app Android; Brave, Samsung Internet; il lavoro Release di GitHub; i suoni ascoltati da una persona.
 
 ## Sui server di GitHub
 
-28 dicembre 2026, sui file della 1.0.0. La 1.1.0 non ci è ancora passata: al push partono da soli CI, App Android e Regole; Altri browser si lancia a mano.
+**29 dicembre 2026, primo giro della 1.1.0.**
+
+| Lavoro | Esito |
+| --- | --- |
+| App Android | Riuscito: APK costruito e provato su emulatori con Android 11, 14 e 15 |
+| CI, `controlli` | Rosso: una prova delle regole |
+| CI, `browser` | 190 su 191 |
+| Regole | Non partito |
+
+- **`controlli`:** la prova riscriveva l'ora di ingresso con quella del server. Su un computer veloce tutto cade nello stesso millesimo, il valore è identico e non c'è niente da rifiutare. Adesso parte da un'ora passata, e una prova in più rilancia quelle delle regole con l'orologio fermo e con uno che salta avanti.
+- **`browser`:** scritto il codice della lobby, la prova riempiva il nome prima che la finestrella del codice sparisse, e il nome finiva lì. Il registro diceva solo quale prova, non perché: rallentando altrove il ridisegno cade nello stesso punto, quindi la causa è molto probabile ma non letta. Adesso le prove aspettano che lo schermo abbia seguito l'ultimo tocco invece di contare i millesimi, e il motivo di ogni caduta compare sotto Annotations.
+- **Regole:** `firebase-tools` 16 vuole Java 25, nel lavoro c'era il 21. Corretto; lo stesso comando, eseguito altrove con un sostituto al posto dell'emulatore di Google, arriva in fondo.
+
+Cercando altre prove troppo svelte sono usciti due difetti veri dell'app, corretti: due tocchi ravvicinati che facevano due volte la stessa cosa, o di cui uno si perdeva.
+
+Le correzioni devono ancora girare su GitHub: partono al prossimo push. Altri browser si lancia a mano.
+
+**28 dicembre 2026, sui file della 1.0.0.**
 
 | Lavoro | Dove | Esito |
 | --- | --- | --- |
@@ -68,7 +88,7 @@ Le due mancate erano difetti della prova, non dell'app. Si leggono nel registro:
 - **Android 14:** la prova riapriva Smash! nello stesso istante in cui la chiudeva, e la schermata iniziale del telefono le tornava davanti. Adesso aspetta di rivederla, come farebbe una persona.
 - **Android 15:** si era bloccata la schermata iniziale dell'emulatore, e la finestra «non risponde» di Android si prendeva i tocchi. Adesso la prova chiude l'app bloccata e ricomincia da capo, dicendolo sotto Annotations. Se a bloccarsi è Smash!, resta un errore.
 
-La prova corretta deve ancora girare su GitHub: parte al prossimo push.
+La prova corretta è passata il 29 dicembre, con la 1.1.0, su tutti e tre gli emulatori.
 
 ## Da provare a mano
 

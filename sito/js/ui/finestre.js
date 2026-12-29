@@ -15,7 +15,12 @@ export function chiudiTutte() { while (aperte.length) aperte.at(-1).chiudi(); }
 export function Finestre(avvisi) {
   return aperte.map((f, k) => h('dialog', {
     chiave: `finestra-${f.n}`, class: `finestra ${f.classe ?? ''}`, 'aria-labelledby': `titolo-${f.n}`,
-    rif: (el) => { el.showModal(); const c = el.querySelector('[autofocus]'); if (c) { c.focus(); if (c.matches('input[type=text]')) c.select(); } return () => el.close(); },
+    rif: (el) => {
+      // tra quando si chiude e quando sparisce passa un attimo, più lungo se il telefono è affaticato: il secondo tocco, o il secondo Invio, non deve rifare la stessa cosa
+      for (const t of ['click', 'submit']) el.addEventListener(t, (e) => { if (!aperte.includes(f)) { e.preventDefault(); e.stopPropagation(); } }, true);
+      el.showModal(); const c = el.querySelector('[autofocus]'); if (c) { c.focus(); if (c.matches('input[type=text]')) c.select(); }
+      return () => el.close();
+    },
     oncancel: (e) => { e.preventDefault(); f.chiudi(); },
     // un tocco sullo sfondo chiude, ma solo se è cominciato lì: trascinando un cursore fuori dal riquadro non deve sparire tutto
     onpointerdown: (e) => { f.fuori = e.target === e.currentTarget; }, onclick: (e) => { if (f.fuori && e.target === e.currentTarget) f.chiudi(); },

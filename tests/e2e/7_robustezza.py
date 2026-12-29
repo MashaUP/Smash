@@ -46,6 +46,12 @@ def _(a): a.c.route('**/suoni/bruh.mp3', lambda r: r.fulfill(status=404)); a.apr
 @prova('indietro del browser: chiude le finestre, poi torna alla schermata di prima')
 def _(a):
     a.vai('impostazioni'); a.g.go_back(); a.fermo(100); vero(a.g.url.split('#')[-1] in ('home', '') or a.g.url.endswith('/'), a.g.url); a.vai('soundboard'); a.vai('gruppo'); a.g.go_back(); a.fermo(100); vero(a.g.url.endswith('#soundboard'), a.g.url); a.g.go_forward(); a.fermo(100); vero(a.g.url.endswith('#gruppo'), a.g.url)
+@prova('telefono affaticato: due tocchi svelti non fanno due volte la stessa cosa, e nessuno dei due si perde', dove='#soundboard')
+def _(a):
+    a.js("() => { window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 250); }"); f = a.finestra(); nomi = lambda: a.g.locator('.elenco-conf .riga-nome').all_inner_texts()
+    def due(b): b.scroll_into_view_if_needed(); x, y = a.centro(b); a.g.mouse.click(x, y); a.g.mouse.click(x, y)
+    a.g.get_by_role('button', name=re.compile('Cambia o gestisci$')).click(); a.bottone('Gestisci Meme').click(); due(a.bottone('Duplica')); infine(lambda: a.g.locator('dialog[open]').count(), 1); a.fermo(300); uguale(nomi(), ['Meme', 'Meme copia', 'Music'], 'due tocchi su «Duplica», una copia sola:')
+    f.get_by_role('button', name=re.compile('^Nuova Soundboard')).click(); n = a.g.get_by_label('Nome', exact=True); n.fill('Feste'); n.press('Enter'); a.g.keyboard.press('Enter'); infine(lambda: a.g.locator('dialog[open]').count(), 0); a.fermo(300); a.g.get_by_role('button', name=re.compile('Cambia o gestisci$')).click(); f.wait_for(); uguale(nomi().count('Feste'), 1, f'due Invio, una Soundboard sola: {nomi()}'); f.locator('.voce-tasto', has_text='Meme').first.click(); a.bottone('Modifica Bruh').click(); due(a.bottone('Sposta avanti')); infine(lambda: a.g.locator('.posizione .riga-nome').inner_text(), 'Posto 3 di 9', 'due passi:')
 @prova('indirizzi inventati: si finisce in un posto sensato, senza errori')
 def _(a):
     for d in ('#niente', '#impostazioni/niente', '#gruppo/turni/xyz', '#gruppo/boh/1', '#soundboard/zzz/%E0%A4%A', '#//'): a.g.goto('about:blank'); a.g.goto(a.base + d); a.g.wait_for_selector('html[data-suoni]', state='attached'); a.fermo(60); vero(a.g.locator('main').inner_text().strip() != '', d)

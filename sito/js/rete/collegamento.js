@@ -204,7 +204,8 @@ export async function crea({ nome, colore, conf: board, visibile }) {
   for (let i = 0; ; i++) {
     const codice = S.nuovoCodice(ora());
     try { await entro(D.update(D.ref(db, S.strada(codice, ora())), S.crea({ uid, nome, colore, tavola, visibile }))); spazza(); return codice; } catch (e) {
-      if (e?.perche || i === 3) { D.goOffline(db); throw e; }
+      // quattro codici rifiutati di fila non sono un caso: su Firebase le regole mancano, o sono di un'altra versione
+      if (e?.perche || i === 3) { D.goOffline(db); throw e?.code === 'PERMISSION_DENIED' ? Object.assign(new Guasto('regole'), { cause: e }) : e; }
       await entro(D.set(D.ref(db, `stanze/${S.cartella(codice, ora())}/fine`), S.scadenza(codice, ora()))).catch(() => {}); // la prima del giorno prepara la cartella; se c'è già, il codice era preso: se ne prova un altro
     }
   }

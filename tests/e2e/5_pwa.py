@@ -12,13 +12,13 @@ class Sito:
     def __init__(self, tmp, cartella): self.via = f'{tmp}/via-{time.time()}'; self.reg = f'{self.via}.txt'; open(self.reg, 'w').close(); os.symlink(cartella, self.via); self.s = Server(self.via, registro=self.reg); self.base = self.s.base
     def pubblica(self, cartella): os.symlink(cartella, f'{self.via}.n'); os.replace(f'{self.via}.n', self.via)
     def richieste(self): r = [x[7:] for x in open(self.reg).read().split('\n') if x]; open(self.reg, 'w').close(); return r
-def scheda(p, sito, errori=None, **o): b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=document-user-activation-required']); c = b.new_context(locale='it-IT', **SW, **COMPUTER); c.add_init_script(ORECCHIO); c.route('https://raw.githubusercontent.com/**', o.get('github', lambda r: r.fulfill(status=404))); return b, App(c, sito.base, errori if errori is not None else [])
+def scheda(p, sito, errori=None, **o): b = p.chromium.launch(executable_path=CHROME, args=ARGOMENTI); c = b.new_context(locale='it-IT', **SW, **COMPUTER); c.add_init_script(ORECCHIO); c.route('https://raw.githubusercontent.com/**', o.get('github', lambda r: r.fulfill(status=404))); return b, App(c, sito.base, errori if errori is not None else [])
 def cerca(a, dopo=16): a.js(f"async () => {{ const {{ agg }} = await import(new URL('js/piattaforma/aggiornamenti.js', document.baseURI)); agg.ultimo -= {dopo}e3; }}"); a.g.locator('.nav-piede button').click()
 def v_json(v): return lambda r: r.fulfill(json={'version': v, 'date': '2027-01-10', 'notes': ['Una novità']}) if 'version.json' in r.request.url else r.fulfill(status=404)
 
 @prova('si può installare: manifesto valido, nessun impedimento', sola=True)
 def _(p, server, tmp):
-    c = p.chromium.launch_persistent_context(f'{tmp}/profilo-installa', executable_path=CHROME, locale='it-IT', **SW, **COMPUTER); a = App(c, server.base, []); a.apri(); installato(a); d = a.c.new_cdp_session(a.g); m = d.send('Page.getAppManifest'); uguale(m.get('errors'), []); j = json.loads(m['data']); uguale((j['short_name'], j['display'], j['start_url'], j['id']), ('Smash!', 'standalone', './', '/Smash/')); uguale(d.send('Page.getInstallabilityErrors')['installabilityErrors'], [])
+    c = p.chromium.launch_persistent_context(f'{tmp}/profilo-installa', executable_path=CHROME, args=ARGOMENTI, locale='it-IT', **SW, **COMPUTER); a = App(c, server.base, []); a.apri(); installato(a); d = a.c.new_cdp_session(a.g); m = d.send('Page.getAppManifest'); uguale(m.get('errors'), []); j = json.loads(m['data']); uguale((j['short_name'], j['display'], j['start_url'], j['id']), ('Smash!', 'standalone', './', '/Smash/')); uguale(d.send('Page.getInstallabilityErrors')['installabilityErrors'], [])
     for i in [*j['icons'], *j.get('screenshots', [])]: r = a.g.request.get(a.base + i['src']); vero(r.ok, i['src'])
     c.close()
 @prova('dopo la prima visita c’è tutto sul dispositivo, file per file', contesto=SW)
@@ -34,7 +34,7 @@ def _(p, server, tmp):
 def _(p, server, tmp):
     s = Sito(tmp, f'{RADICE}/sito'); d = f'{tmp}/profilo-pwa'
     for giro in range(2):
-        c = p.chromium.launch_persistent_context(d, executable_path=CHROME, args=['--autoplay-policy=document-user-activation-required'], locale='it-IT', **SW, **COMPUTER); c.add_init_script(ORECCHIO); a = App(c, s.base, []); a.apri()
+        c = p.chromium.launch_persistent_context(d, executable_path=CHROME, args=ARGOMENTI, locale='it-IT', **SW, **COMPUTER); c.add_init_script(ORECCHIO); a = App(c, s.base, []); a.apri()
         if giro == 0: installato(a); a.premi('pass').fermo(150); c.close(); s.s.ferma()
         else: a.premi('pass').fermo(100); uguale(a.partiti(), ['pass-lui']); uguale(a.conti()[1], 2); c.close()
 @prova('versione nuova: si scarica solo ciò che è cambiato, si propone, e i dati restano', sola=True)

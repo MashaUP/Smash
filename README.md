@@ -70,7 +70,7 @@ I dati restano. Che cosa cambia in ogni versione: [CHANGELOG](CHANGELOG.md).
 - **iPhone, musica che si ferma o silenzioso.** Impostazioni › Suona anche in silenzioso: acceso si sente sempre ma la musica delle altre app si ferma, spento il contrario. Le versioni vecchie di iOS non lasciano scegliere.
 - **«Questo browser è troppo vecchio».** Servono Chrome o Edge 111, Firefox 115, Safari 16.4 o più recenti (inizio 2023). Su Android aggiorna «Android System WebView» dal Play Store.
 - **Un audio non si importa.** Il messaggio dice perché. Se il formato non è tra quelli del tuo browser, convertilo in MP3.
-- **La lobby su più telefoni dice «Non ancora accesa».** Chi pubblica Smash! deve collegare il server, una volta sola: [come](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni).
+- **La lobby su più telefoni non si apre.** Il messaggio dice perché. Se parla di «chi pubblica Smash!», non dipende dal tuo telefono: [che cosa deve fare](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni). «Lobby», su un telefono solo, funziona sempre.
 - **Altro:** Impostazioni › Copia il report, e [segnalalo](https://github.com/MashaUP/Smash/issues/new?template=bug.yml).
 
 ## Privacy
@@ -88,7 +88,7 @@ L'app Android chiede tre permessi: vibrazione, rete, e «installare app» per co
 | Chrome 159 | Tutte le prove, dal telefono piccolo alla TV. La lobby su più telefoni, con telefoni simulati e un server finto |
 | WebKit su Linux, il motore di Safari | Le funzioni essenziali, lobby su più telefoni compresa |
 | Firefox su Linux, Edge su Windows, Safari su Mac | Le funzioni essenziali della 1.0.0 |
-| L'APK con Android 14 e 15, su emulatori | La 1.0.0: si installa, si apre, conta, si gira, si riapre, funziona senza rete |
+| L'APK con Android 14 e 15, su emulatori | Si installa, si apre, conta, si gira, si riapre, funziona senza rete. La lobby su più telefoni lì non è stata provata |
 | iPhone e telefoni Android veri, il server vero di Firebase | **Non ancora.** Che cosa guardare: [piano delle prove](docs/TEST_PLAN.md#da-provare-a-mano) |
 
 ## Per chi programma

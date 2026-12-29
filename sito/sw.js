@@ -4,7 +4,7 @@
 // (rete caduta, sito aggiornato a metà), non si installa niente e resta quella di prima. Così non si mescolano mai file di versioni diverse.
 
 /* elenco: scritto da «npm run prepara» */
-const VERSIONE = '1.1.0', IMPRONTA = '955eedf7', FILE = {
+const VERSIONE = '1.1.0', IMPRONTA = '950265f7', FILE = {
   'css/base.css': 'da81dd15967edb06',
   'css/online.css': '1e2acf02f236475b',
   'css/schermate.css': 'de2a4d9df42674a6',
@@ -56,15 +56,15 @@ const VERSIONE = '1.1.0', IMPRONTA = '955eedf7', FILE = {
   'js/piattaforma/diagnosi.js': 'd2c29516dc341440',
   'js/piattaforma/installa.js': '387866cd48ca2eaf',
   'js/piattaforma/piattaforma.js': 'c98651be6c0e6120',
-  'js/piattaforma/versione.js': 'a4161b1270c38acd',
-  'js/rete/collegamento.js': 'ab31af9cf474ad48',
+  'js/piattaforma/versione.js': 'cf907fa638f9f8bf',
+  'js/rete/collegamento.js': '12cf943eb22dc2eb',
   'js/rete/identita.js': '1e65f88ab59de930',
   'js/tema.js': 'c106c3f266f4ab7d',
   'js/ui/avvisi.js': '70fc49e013e71e10',
   'js/ui/azioni.js': 'a13392ed4f9518e7',
   'js/ui/classifiche.js': '63bc0502db315bb5',
   'js/ui/disegna.js': 'bb793a5720a14f10',
-  'js/ui/finestre.js': '6048a1e8a7198808',
+  'js/ui/finestre.js': '2e2c550fb8ed4a55',
   'js/ui/gioco-lobby.js': '1868de08b911818d',
   'js/ui/gioco-turni.js': 'ad17ab5e45cdbfe5',
   'js/ui/gruppo.js': '2b418ac9a874335a',
@@ -75,11 +75,11 @@ const VERSIONE = '1.1.0', IMPRONTA = '955eedf7', FILE = {
   'js/ui/importa.js': 'c60c9ff31e3e1f33',
   'js/ui/impostazioni.js': 'a31355ef10ec88e6',
   'js/ui/online-finale.js': '3dcb3cf2d511b599',
-  'js/ui/online-ingresso.js': '8db567a317212121',
+  'js/ui/online-ingresso.js': '9ca2d334866208c4',
   'js/ui/online-reazioni.js': 'aec4a15a66825c3b',
-  'js/ui/online-voti.js': '4eb87e9780815d98',
+  'js/ui/online-voti.js': '6542acb4e68f5ae1',
   'js/ui/online.js': '4379fd6de978fe54',
-  'js/ui/pad.js': 'd91c4af51291775f',
+  'js/ui/pad.js': 'c7feb571fb05af3f',
   'js/ui/persone.js': '61053e4fd335d5aa',
   'js/ui/pezzi.js': 'd7e22b74e8530e49',
   'js/ui/raccolta.js': 'bd817e05997e9bfb',

@@ -5,6 +5,7 @@ import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { eWebhook, manda, messaggio, testoPerDiscord } from '../../scripts/annuncio.mjs';
 import { codice, PUBBLICA, scegli } from '../../scripts/apk.mjs';
 
@@ -48,5 +49,11 @@ test('cambiare solo links.json, per esempio per accendere la lobby, non ferma il
     dentro('version.json', '"notes": [', '"notes": ["Una in più",', 'le novità dentro l’app'); dentro('sito/js/avvio.js', 'import', ' import', 'un file cambiato senza rifare l’elenco'); dentro('sito/js/piattaforma/versione.js', 'export const VERSIONE = \'', 'export const VERSIONE = \'9', 'la versione scritta a mano'); dentro('firebase/regole.mjs', "'newData.val() == now'", "'newData.isNumber()'", 'le regole da incollare');
     assert.equal(spawnSync(process.execPath, [qui('scripts/prepara.mjs')]).status, 0); assert.equal(controlla().stdout.trim(), 'File generati: a posto.'); assert.ok(readFileSync(qui('sito/js/piattaforma/versione.js'), 'utf8').includes(l.online.apiKey), 'preparando la versione dopo, la riserva si aggiorna'); appendFileSync(qui('sito/css/base.css'), '\n'); assert.equal(controlla().status, 1);
   } finally { rmSync(t, { recursive: true, force: true }); }
+});
+test('le prove delle regole non dipendono dalla velocità del computer: passano a orologio fermo, e con uno che salta avanti a ogni sguardo', () => {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT' && k !== 'FIREBASE_DATABASE_EMULATOR_HOST')), prove = fileURLToPath(new URL('regole.test.js', import.meta.url)); // senza la prima, Node crede di essere già dentro una prova e salta tutto
+  for (const [nome, js] of [['fermo', 'const t = Date.now(); Date.now = () => t;'], ['a salti', 'const v = Date.now.bind(Date); let s = 0; Date.now = () => v() + (s += 250);']]) {
+    const x = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(js)}`, '--test', '--test-reporter=tap', prove], { encoding: 'utf8', env }), fatte = Number(/^# pass (\d+)/m.exec(x.stdout)?.[1] ?? 0); assert.ok(x.status === 0 && fatte > 30, `orologio ${nome}: ${fatte} superate; ${[...x.stdout.matchAll(/error: (?:\|-\s*)?(.+)/g)].map((m) => m[1]).slice(0, 3).join(' · ') || x.stderr.slice(-300)}`);
+  }
 });
 test('gli a capo sono gli stessi su ogni computer: il service worker controlla l’impronta di ogni file', () => { assert.match(readFileSync(new URL('../../.gitattributes', import.meta.url), 'utf8'), /^\* text=auto eol=lf$/m); });

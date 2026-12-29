@@ -8,7 +8,8 @@ export const NOVITA = [
   'Reazioni con qualsiasi emoji della tastiera, e una barra rapida da comporre con le tue',
   'A fine serata premi sui numeri veri e un riepilogo da condividere, come immagine o con un link',
   'Da soli non cambia niente: senza account, e anche senza rete',
-  'Corretto: con Firefox dal 115 al 124 un pulsante con un\'emoji come icona impediva di leggere i dati'
+  'Corretto: con Firefox dal 115 al 124 un pulsante con un\'emoji come icona impediva di leggere i dati',
+  'Corretto: su un telefono affaticato due tocchi svelti potevano fare due volte la stessa cosa, o uno dei due perdersi'
 ];
 export const COLLEGAMENTI = {
   github: {
@@ -58,6 +59,6 @@ export const COLLEGAMENTI = {
   }
 };
 export const ONLINE = {
-  apiKey: '',
-  databaseURL: ''
+  apiKey: 'AIzaSyDYvnyCJuaQaFWcKmiAtDc24eoop6Rhmfg',
+  databaseURL: 'https://smash-755fc-default-rtdb.europe-west1.firebasedatabase.app'
 };

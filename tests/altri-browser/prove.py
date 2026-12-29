@@ -35,13 +35,17 @@ class App:
         r = self.d.execute_async_script('const ok = arguments[arguments.length - 1]; (async (...a) => {' + s + '})(...arguments).then((x) => ok({ x }), (e) => ok({ e: `${e}` }));', *a)
         if 'e' in r: raise AssertionError(r['e'])
         return r.get('x')
-    def fermo(self, ms): time.sleep(ms / 1000); return self
+    def fermo(self, ms):
+        """Almeno questi millesimi, e in ogni caso finché lo schermo non ha seguito l'ultimo tocco: su un computer carico ci mette di più."""
+        time.sleep(ms / 1000)
+        with contextlib.suppress(Exception): self.d.execute_async_script('const ok = arguments[arguments.length - 1]; requestAnimationFrame(() => setTimeout(ok)); setTimeout(ok, 2000);')
+        return self
     def uno(self, css): return self.d.find_element(By.CSS_SELECTOR, css)
     def clic(self, css): e = self.uno(css); self.js('arguments[0].scrollIntoView({ block: "center" })', e); e.click(); return self.fermo(120)
     def testo(self, nome, dentro='document'): self.js(f'const b = [...{dentro}.querySelectorAll("button, a")].find((x) => (x.getAttribute("aria-label") ?? x.textContent).trim() === arguments[0]); if (!b) throw new Error("manca il pulsante " + arguments[0]); b.click();', nome); return self.fermo(150)
     def premi(self, e, ms=40, modo='mouse'):
         if isinstance(e, str): e = self.uno(f'.tastone[data-tasto="{e}"]')
-        a = ActionBuilder(self.d, mouse=PointerInput(modo, f'dito-{modo}'), duration=0); a.pointer_action.move_to(e).pointer_down().pause(ms / 1000).pointer_up(); a.perform(); return self.fermo(60)
+        self.fermo(0); a = ActionBuilder(self.d, mouse=PointerInput(modo, f'dito-{modo}'), duration=0); a.pointer_action.move_to(e).pointer_down().pause(ms / 1000).pointer_up(); a.perform(); return self.fermo(60)
     def vai(self, dove): self.js('document.querySelector(`.nav a[href="#${arguments[0]}"]`).click()', dove); return self.fermo(150)
     def partiti(self): return self.js('return __partiti.map((p) => Math.round((p.buffer?.duration ?? 0) * 1000) / 1000)')
     def conti(self): return [int(x) for x in self.js('return [...document.querySelectorAll(".conto b")].map((b) => b.textContent)')]

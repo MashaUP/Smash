@@ -20,7 +20,7 @@ def _(a):
 def _(a): a.premi('smash', 330).fermo(500); uguale(a.partiti(), ['smash-lui'])
 @prova('piccolo movimento del dito: il tocco vale', telefono=True)
 def _(a):
-    d = a.dita(); x, y = a.centro(a.tasto('smash')); d('touchStart', [(1, x, y)]); [d('touchMove', [(1, x + i * 3, y + i)]) or a.fermo(12) for i in range(1, 6)]; d('touchEnd', []); a.fermo(100); uguale(a.partiti(), ['smash-lui'])
+    d = a.dita(); x, y = a.centro(a.tasto('smash')); d('touchStart', [(1, x, y)]); [d('touchMove', [(1, x + i * 3, y + i)]) or a.pausa(12) for i in range(1, 6)]; d('touchEnd', []); a.fermo(100); uguale(a.partiti(), ['smash-lui'])
 @prova('dito trascinato fuori: non parte niente e non conta')
 def _(a): a.tieni(a.tasto('smash'), 700, via=(0, 420)).fermo(500); uguale(a.partiti(), []); uguale(a.conti(), [0, 0, 0, 0])
 @prova('interruzione del sistema a metà pressione: niente', telefono=True)

@@ -11,7 +11,9 @@
 
 ## Accendere la lobby su più telefoni
 
-Una volta sola, una decina di minuti. Serve un account Google; il piano gratuito basta e non chiede carte di credito. Finché non è fatto, in Gruppo c'è scritto «Non ancora accesa» e tutto il resto funziona.
+Il server è il progetto Firebase `smash-755fc`, con il database in Belgio, e i suoi due valori sono già in `links.json`. **Perché le lobby si aprano servono ancora i punti 3 e 4**, una volta sola. Se ne manca uno, premendo «Crea» l'app dice quale. Tutto il resto di Smash! funziona comunque.
+
+Gli altri punti servono a chi vuole un server suo: una decina di minuti, un account Google. Il piano gratuito basta e non chiede carte di credito.
 
 1. **Progetto.** Su [console.firebase.google.com](https://console.firebase.google.com/) crea un progetto, per esempio `smash`. Google Analytics: **no**, non serve e raccoglierebbe dati.
 2. **Database.** Databases & Storage › Realtime Database › Create database. Posizione: **Belgium (europe-west1)**, e scegli bene: dopo non si cambia. Modalità: **Locked mode**.
@@ -68,13 +70,14 @@ Tutto il resto dentro `sito/` è una versione nuova: mai due contenuti diversi c
 | Che cosa succede | Che cosa fare |
 | --- | --- |
 | CI: «Il sito non è stato pubblicato» | Settings › Pages › Source: GitHub Actions, poi rilancia |
+| CI: il lavoro `browser` è rosso | Quale prova, dove e perché sta scritto sotto Annotations. Il sito si pubblica lo stesso, se `controlli` è verde |
 | Release: «Il tag è … ma version.json dice …» | Cancella release e tag, correggi, pubblica di nuovo |
 | La release c'è ma manca l'APK | Aspetta tre minuti. Poi Actions › Release › Run workflow con lo stesso tag: sostituisce i file |
 | App Android è rosso | L'APK c'è lo stesso, se il lavoro `apk` è verde. Che cosa non va sull'emulatore è scritto sotto Annotations |
 | L'annuncio non è partito | Actions › Release › Run workflow, spunta «Manda solo l'annuncio» |
-| «Il server non accetta ingressi anonimi» | Punto 4 di [Accendere la lobby](#accendere-la-lobby-su-più-telefoni) |
+| «Il server rifiuta le lobby» | Le regole mancano o sono di una versione prima: punto 3 di [Accendere la lobby](#accendere-la-lobby-su-più-telefoni) |
+| «Il server non accetta ingressi anonimi» | Ingressi anonimi spenti: punto 4 della stessa sezione |
 | «Il server non riconosce Smash!» | `apiKey` sbagliata, oppure le restrizioni della chiave non comprendono il sito o `https://localhost/*` |
-| «Il server ha risposto con un errore» creando una lobby | Regole non pubblicate, o di una versione prima: punto 3 |
 | Una versione del sito ha un difetto | Pubblica la correzione con un numero più alto. Tornare ai file di prima con lo stesso numero lascia chi ha già aggiornato con quelli sbagliati |
 | L'APK pubblicato ha un difetto | Come sopra. Android non installa una versione con un numero più basso |
 

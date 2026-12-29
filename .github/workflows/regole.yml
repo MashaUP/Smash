@@ -20,9 +20,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # firebase-tools 16 si rifiuta di partire con un Java più vecchio del 25: se si cambia la sua versione qui sotto, guardare quale vuole
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Prove delle regole sull'emulatore di Firebase
         run: npx --yes firebase-tools@16.0.1 emulators:exec --project demo-smash --only database --config firebase/firebase.json "node --test --test-reporter=spec tests/unita/regole.test.js"

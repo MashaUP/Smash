@@ -93,6 +93,12 @@ def finche(f, che, s=4):
         if time.time() > fine: raise AssertionError(f'non è successo: {che}')
         time.sleep(0.03)
 
+def infine(leggi, atteso, che='', s=4):
+    """Lo schermo si aggiorna un attimo dopo il tocco, e su un computer carico anche di più: si aspetta il valore giusto. Se non arriva, si dice che cosa c'era."""
+    fine = time.time() + s; x = leggi()
+    while x != atteso and time.time() < fine: time.sleep(0.03); x = leggi()
+    uguale(x, atteso, che)
+
 def suono_wav(percorso, secondi=0.5, hz=440, silenzio=0.0, volume=0.5):
     with wave.open(percorso, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050); n = int(22050 * silenzio); w.writeframes(b'\0\0' * n + b''.join(struct.pack('<h', int(32767 * volume * math.sin(2 * math.pi * hz * i / 22050) * min(1, i / 200))) for i in range(int(22050 * secondi))))

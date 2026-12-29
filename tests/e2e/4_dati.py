@@ -10,7 +10,7 @@ def _(a): a.vai('impostazioni'); a.g.locator('input[name=tema][value=festa]').ch
 def _(p, server, tmp):
     d = f'{tmp}/profilo'; n = 25
     for giro in range(2):
-        c = p.chromium.launch_persistent_context(d, executable_path=CHROME, service_workers='block', **COMPUTER); a = App(c, server.base, []); a.g = c.pages[0] if c.pages else c.new_page(); a.apri()
+        c = p.chromium.launch_persistent_context(d, executable_path=CHROME, args=ARGOMENTI, service_workers='block', **COMPUTER); a = App(c, server.base, []); a.g = c.pages[0] if c.pages else c.new_page(); a.apri()
         if giro == 0:
             a.js("async (n) => { for (let i = 0; i < n; i++) { document.querySelector('[data-tasto=smash]').click(); await new Promise((r) => setTimeout(r, 12)); } }", n); a.fermo(60); pid = int(subprocess.run(['pgrep', '-f', '--', f'--user-data-dir={d}'], capture_output=True, text=True).stdout.split()[0]); os.kill(pid, 9); time.sleep(0.6)
             with contextlib.suppress(Exception): c.close()
@@ -18,7 +18,7 @@ def _(p, server, tmp):
 @prova('due schede aperte: ogni azione conta, e si vedono a vicenda')
 def _(a):
     g2 = a.c.new_page(); g2.goto(a.base); g2.wait_for_selector('html[data-suoni]', state='attached'); f = "async (t) => { for (let i = 0; i < 30; i++) { document.querySelector(`[data-tasto=${t}]`).click(); await new Promise((r) => setTimeout(r, 5)); } }"
-    a.g.evaluate_handle(f"() => {{ ({f})('smash'); }}"); g2.evaluate_handle(f"() => {{ ({f})('pass'); }}"); finche(lambda: a.conti()[:2] == [30, 30], 'trenta e trenta nella prima', 6); uguale([int(x) for x in g2.locator('.conto b').all_inner_texts()][:2], [30, 30]); a.ricarica(); uguale(a.conti()[:2], [30, 30])
+    a.g.evaluate_handle(f"() => {{ ({f})('smash'); }}"); g2.evaluate_handle(f"() => {{ ({f})('pass'); }}"); finche(lambda: a.conti()[:2] == [30, 30], 'trenta e trenta nella prima', 6); infine(lambda: [int(x) for x in g2.locator('.conto b').all_inner_texts()][:2], [30, 30], 'e nella seconda:'); a.ricarica(); uguale(a.conti()[:2], [30, 30])
 @prova('backup: salva, cancella tutto, ripristina; torna ogni cosa, audio compresi')
 def _(a):
     w = suono_wav(f'{a.tmp}/mio.wav', 0.42, 700); a.premi('smash').premi('smash'); a.g.goto(a.base + '#impostazioni/suoni'); a.fermo(80)

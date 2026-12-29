@@ -65,6 +65,7 @@ export function modificaPad(conf, id) {
 /** Spostare senza trascinare: per chi usa la tastiera, uno screen reader o ha tante pagine. */
 function posizione(conf, t) {
   const b = t.pulsante, va = (pag, i) => cambiaBoard((x) => Board.spostaPulsante(x, conf, b.id, pag, i)), ultimo = t.pagina.pulsanti.length - 1;
-  return h('div', { class: 'posizione' }, h('span', { class: 'riga-nome' }, `Posto ${t.indice + 1} di ${ultimo + 1}`), h('button', { class: 'tondo', type: 'button', 'aria-label': 'Sposta indietro', disabled: t.indice === 0, onclick: () => va(t.pagina.id, t.indice - 1) }, icona('sinistra')), h('button', { class: 'tondo', type: 'button', 'aria-label': 'Sposta avanti', disabled: t.indice === ultimo, onclick: () => va(t.pagina.id, t.indice + 1) }, icona('destra')),
+  const passo = (di) => { const q = Board.trova(app.stato.leggi('soundboard'), b.id); if (q) va(q.pagina.id, q.indice + di); }; // da dov'è adesso, non da dov'era disegnato: due tocchi svelti fanno due passi
+  return h('div', { class: 'posizione' }, h('span', { class: 'riga-nome' }, `Posto ${t.indice + 1} di ${ultimo + 1}`), h('button', { class: 'tondo', type: 'button', 'aria-label': 'Sposta indietro', disabled: t.indice === 0, onclick: () => passo(-1) }, icona('sinistra')), h('button', { class: 'tondo', type: 'button', 'aria-label': 'Sposta avanti', disabled: t.indice === ultimo, onclick: () => passo(1) }, icona('destra')),
     t.configurazione.pagine.length > 1 && h('label', { class: 'campo' }, h('span', null, 'Pagina'), h('select', { value: t.pagina.id, onchange: (e) => va(e.target.value) }, t.configurazione.pagine.map((p) => h('option', { chiave: p.id, value: p.id, selected: p.id === t.pagina.id }, p.nome)))));
 }

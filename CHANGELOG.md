@@ -35,9 +35,10 @@ Ognuno dal suo telefono. **1.1.0** perché arrivano funzioni nuove e tutto ciò 
 
 **Corretto**
 - Con Firefox dal 115 al 124 un pulsante con un'emoji come icona impediva all'app di leggere i dati. L'app chiedeva al browser una funzione che lì non c'era: adesso riconosce le emoji da sola
+- Su un telefono affaticato due tocchi svelti sulla stessa voce potevano fare due volte la stessa cosa, per esempio due copie di una Soundboard: la finestra restava viva per un attimo dopo essersi chiusa. E due tocchi su «Sposta avanti» potevano valere uno
 - Cambiando solo `links.json` il lavoro CI diventava rosso, anche se la guida diceva che bastava quello. Il controllo pretendeva che cambiassero anche i valori di riserva dentro l'app: adesso accetta che si aggiornino con la versione dopo
 
-**Da fare per chi pubblica:** la lobby su più telefoni va accesa una volta collegando Firebase ([come](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni)). Fino ad allora il resto funziona come prima.
+**Da fare per chi pubblica:** il server della lobby è collegato, ma si accende una volta sola su Firebase: pubblicare le regole e permettere gli ingressi anonimi ([punti 3 e 4](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni)). Fino ad allora il resto funziona come prima.
 
 **Dati:** schema 1, con un documento in più (`online`). Nessuna conversione: i backup passano da una versione all'altra in entrambi i sensi, e la 1.0.0 ignora ciò che non conosce.
 

@@ -18,7 +18,7 @@ import { su, vai } from './rotte.js';
 const { rete } = Rete; export const memoria = () => app.stato.leggi('online');
 export const PERCHE = {
   spento: 'La lobby su più telefoni non è ancora accesa: chi pubblica Smash! deve collegare il server. Quella su un telefono solo funziona lo stesso.', libreria: 'Non riesco a caricare una parte dell’app. Controlla la rete e riprova.', forma: 'Questa lobby usa una versione più nuova di Smash!: aggiorna l’app, poi rientra con lo stesso codice.',
-  anonimi: 'Il server non accetta ingressi anonimi: chi pubblica Smash! deve accenderli su Firebase.', chiave: 'Il server non riconosce Smash!: la chiave in links.json non torna.', troppi: 'Troppi ingressi da questa rete in poco tempo. Riprova tra qualche minuto.', server: 'Il server ha risposto con un errore. Riprova tra poco.',
+  anonimi: 'Il server non accetta ingressi anonimi: chi pubblica Smash! deve accenderli su Firebase.', regole: 'Il server rifiuta le lobby: chi pubblica Smash! deve pubblicare le regole su Firebase.', chiave: 'Il server non riconosce Smash!: la chiave in links.json non torna.', troppi: 'Troppi ingressi da questa rete in poco tempo. Riprova tra qualche minuto.', server: 'Il server ha risposto con un errore. Riprova tra poco.',
   get rete() { return navigator.onLine === false ? 'Sei senza rete. Questa lobby ne ha bisogno; quella su un telefono solo no.' : 'Il server non risponde. Controlla la rete e riprova.'; },
 };
 

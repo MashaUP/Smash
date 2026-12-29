@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "smash",
-  "revision": 2,
-  "online": { "apiKey": "", "databaseURL": "" },
+  "revision": 3,
+  "online": { "apiKey": "AIzaSyDYvnyCJuaQaFWcKmiAtDc24eoop6Rhmfg", "databaseURL": "https://smash-755fc-default-rtdb.europe-west1.firebasedatabase.app" },
   "links": {
     "github": { "url": "https://github.com/MashaUP/Smash", "enabled": true, "label": "GitHub" },
     "discord": { "url": "https://discord.gg/EPsbQCuAkx", "enabled": true, "label": "Discord" },
