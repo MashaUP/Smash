@@ -26,37 +26,41 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 | `2_soundboard` | Creare, modificare, eliminare, spostare pulsanti; pagine; più Soundboard; tre dimensioni; swipe senza suoni; Stop con sovrapposizioni, basi e coda; importazione di WAV, MP3, OGG, M4A, FLAC; file rovinati, muti, troppo lunghi, doppi |
 | `3_gruppo` | Turni, voto segreto, correzioni, risultati, percentuali; lobby, attribuzione durante la pressione, classifica, pareggi, annullo, correzione, pausa, ripresa dopo la chiusura |
 | `4_dati` | Tutto resta dopo la chiusura; due schede insieme; spazio finito; backup e ripristino; backup rovinato; memoria assente |
-| `5_pwa` | Prima apertura, uso senza rete, importazione senza rete, riavvio, aggiornamento senza perdere dati, download incompleto, installazione |
+| `5_pwa` | Prima apertura, uso senza rete, importazione senza rete, riavvio, aggiornamento senza perdere dati, download incompleto, installazione; «Scarica l'app» da Android, computer e iPhone, e quando la release non ha ancora il file o GitHub non risponde |
 | `6_aspetto` | Ogni schermata, nei quattro temi, in dieci formati dal telefono da 320 pixel alla TV, e con il testo al 200%: niente di tagliato, sovrapposto o troppo piccolo da toccare |
-| `7_robustezza` | Uso a caso, tastiera, contrasto elevato, meno animazioni, ritardo tra tocco e suono, telefono affaticato, iPhone simulato, file mancanti |
-| `8_android` | La pagina con il ponte Android simulato: Indietro, audio, pausa, salvataggio, versione nuova, aggiornamento |
+| `7_robustezza` | Uso a caso, tastiera, contrasto elevato, meno animazioni, ritardo tra tocco e suono, telefono affaticato, tasti premuti mentre si apre, iPhone simulato, file mancanti |
+| `8_android` | La pagina con il ponte Android simulato: Indietro, audio, pausa, salvataggio; la pagina «Aggiornamenti» passo per passo, con una release senza il suo file e con GitHub che non risponde; ogni segnale del telefono mentre l'app si sta ancora aprendo |
 | `9_online` | Più telefoni insieme: entrare con QR, link e codice; classifiche dal vivo, per pulsante, nascoste; pressioni simultanee, rete che cade, risposte perse, annullamenti; votazioni libere, a tempo, a più scelte, in pausa, rivelate insieme; qualsiasi emoji, limiti, barra rapida; poteri dell'host e tentativi di barare; premi, riepilogo, immagine e link; ogni schermata in otto formati |
 | `unita` | Regole di voci, pressione, Soundboard, turni, lobby, conteggi, dati, migrazioni, contrasto dei colori; classifiche, premi, votazioni, emoji, QR, accesso anonimo; **le regole del server, con un attacco per ogni condizione che da sola ferma qualcosa**; i lavori di GitHub; la prova sul telefono, con un telefono finto |
 | `android` | File serviti dall'APK, ponte, scaricamento, impronta, firma, versione, installazione |
 
-## Ultimo giro completo: 1.1.1, 29 dicembre 2026
+## Ultimo giro completo: 1.2.0, 29 dicembre 2026
 
 | Prova | Dove | Esito |
 | --- | --- | --- |
-| Unità | Node 22 | 225 su 225 |
-| App intera (`1` – `9`) | Chrome 159 senza finestra, su Linux; telefoni e tablet simulati, server finto | 193 su 193, in due metà insieme |
-| Schermo lento (1.1.0) | Le stesse, con ogni ridisegno in ritardo: 80 millesimi per i gruppi `1` – `8`, 200 per la lobby (senza i formati dello schermo e la serata lunga) | 145 su 145 e 39 su 39 |
-| Aggiornamento dal sito in linea | Dai file della 1.1.0 su `main` a questi, in Chrome | Si propone, si applica, i conti restano, va anche senza rete |
-| Funzioni essenziali, con una serata nella lobby | WebKitGTK 2.52, il motore di Safari su Linux | 11 su 11 |
-| Regole del server (1.1.0) | Motore delle prove: tolta una condizione alla volta, contate quelle la cui mancanza cambia qualcosa per un milione di scritture d'attacco | Una prova se ne accorge 347 volte su 347 |
-| Regole del server (1.1.1) | Lo stesso per le tre condizioni nuove; poi 1,7 milioni di scritture d'attacco, con testi vuoti e percorsi al posto dei nomi | 3 su 3; non passa più nessun nome falso |
-| Regole del server (1.1.1) | Le stesse 41 prove, giudicate da un motore scritto da altri (targaryen) | 41 su 41. Non sostituisce Google: il difetto della 1.1.0 non l'avrebbe visto |
-| Lobby piena (1.1.0) | 30 persone, 56 azioni al secondo, un telefono con il processore rallentato 4 volte | Tutte contate; dal tocco al suono 14 ms di solito, 46 nel caso peggiore; la trentunesima resta fuori |
-| Emoji (1.1.0) | Le 5225 dell'elenco ufficiale Unicode 17 | Tutte riconosciute, e accettate dalle regole |
+| Unità | Node 22 | 229 su 229 |
+| App intera (`1` – `9`) | Chrome 159 senza finestra, su Linux; telefoni e tablet simulati, server finto | 204 su 204, in due metà insieme. Due prove vecchie cercavano ancora il messaggio e il menu di prima: aggiornate, e rifatto tutto il loro gruppo |
+| «Scarica l'app» e «Aggiornamenti» | Dieci formati, dal telefono piccolo alla TV, nei quattro temi e in ogni situazione: 424 schermate | Niente di tagliato, sbordato o troppo piccolo |
+| Aggiornamento dal sito in linea | Dai file della 1.1.1 su `main` a questi, in Chrome | Si propone, si applica, i conti restano, va anche senza rete |
+| Funzioni essenziali, con una serata nella lobby | WebKitGTK 2.52, il motore di Safari su Linux | 11 su 11, pagine nuove comprese |
 | Codice Android | Java 21 con un Android finto | 26 su 26 |
+| Regole del server | Emulatore ufficiale di Google, su GitHub, con la 1.1.1. Nella 1.2.0 non cambiano | 41 su 41 |
 
-**Fatte con la 1.0.0 e non ripetute:** Firefox 162 (10 su 10), Chromium 113, Chromium 83, l'APK costruito e riletto, 6000 pressioni di fila, il riconoscitore vocale sulle voci.
+**Fatte prima e non ripetute, perché quelle parti non sono cambiate:**
+
+- **1.1.1:** tolte una alla volta le tre condizioni nuove delle regole, una prova se ne accorge sempre; 1,7 milioni di scritture d'attacco con testi vuoti e percorsi al posto dei nomi, e nessun nome falso passa.
+- **1.1.0:** la stessa cosa per tutte le altre condizioni, 347 su 347; le prove dell'app con ogni ridisegno in ritardo di 80–200 millesimi, 184 su 184; una lobby di 30 persone, tutte le azioni contate, dal tocco al suono 14 ms di solito e 46 nel caso peggiore; le 5225 emoji di Unicode 17.
+- **1.0.0:** Firefox 162 (10 su 10), Chromium 113, Chromium 83, 6000 pressioni di fila, il riconoscitore vocale sulle voci.
 
 **Il server vero di Firebase:** la chiave è riconosciuta da Google e l'app lo chiama all'indirizzo giusto. Una lobby lì sopra non è mai stata aperta.
 
-**Non provato:** le regole della 1.1.1 sul motore di Google (con la 1.1.0: 40 prove su 41), telefoni veri, tastiere emoji vere, iPhone; la lobby su più telefoni con Firefox, Edge e Safari, e dall'app Android; Brave, Samsung Internet; i suoni ascoltati da una persona.
+**Non provato:** telefoni veri, tastiere emoji vere, iPhone; un aggiornamento vero, da un APK installato a quello di una release dopo; la correzione dell'app «lasciata subito» sugli emulatori di GitHub, che la proveranno al prossimo caricamento; la lobby su più telefoni con Firefox, Edge e Safari, e dall'app Android; Brave, Samsung Internet; i suoni ascoltati da una persona.
 
 ## Sui server di GitHub
+
+**29 dicembre 2026, la 1.1.1.** CI riuscita, con tutte le prove nel browser. **Regole: 41 su 41**, sul motore di Google. App Android: APK costruito, emulatori con Android 11 e 15 riusciti, Android 14 con 11 prove su 12.
+
+La mancata era un difetto vero dell'app, che c'era dalla 1.0.0: tornando subito alla schermata del telefono mentre Smash! si stava aprendo, la pagina dava errore, e l'audio restava acceso in sottofondo. Il registro non dice in quale momento sia successo: su Android 14 la schermata iniziale a volte torna davanti da sola, ed è la spiegazione più probabile. Adesso lo fanno apposta sia le prove nel browser, che sulla 1.1.1 falliscono, sia quella sugli emulatori: apre l'app e la lascia, tre volte.
 
 **29 dicembre 2026, secondo giro della 1.1.0.** App Android e CI riusciti, con tutte le prove nel browser (21 minuti e mezzo): il sito è in linea.
 
@@ -114,7 +118,8 @@ Niente di quanto segue si può provare senza un dispositivo vero. In ordine di i
 **2. I suoni, con le orecchie.** Su un telefono, volume a metà: tutte le voci, i Mega, gli effetti. Uno Smash si riconosce subito? Qualche voce dà fastidio? Il volume è uguale passando da una all'altra?
 
 **3. L'APK su un telefono Android**
-- [ ] Si installa e si apre, anche in modalità aereo
+- [ ] Dal browser del telefono apri «Scarica l'app»: il file si scarica, si apre, si installa. Dal computer, inquadra il QR
+- [ ] Si apre, anche in modalità aereo. Aprila ed esci subito: tornando non ci sono messaggi di errore
 - [ ] Smash e Pass suonano senza ritardo, anche premendo in fretta con due pollici
 - [ ] La musica di un'altra app si abbassa e poi torna; con «Audio esclusivo» si ferma
 - [ ] Una telefonata ferma i suoni; dopo, tutto riparte
@@ -122,7 +127,7 @@ Niente di quanto segue si può provare senza un dispositivo vero. In ordine di i
 - [ ] Importa un audio dai file, da WhatsApp salvato, da Drive
 - [ ] Salva un backup, disinstalla, reinstalla, ripristina
 - [ ] Barre di sistema, tacca della fotocamera, telefono girato, testo ingrandito
-- [ ] Aggiornamento: installa una release, pubblica quella dopo, «Cerca aggiornamento»
+- [ ] Aggiornamento: installa una release, pubblica quella dopo, Impostazioni › Aggiornamenti › «Scarica e installa»
 
 **4. iPhone e iPad con Safari**
 - [ ] Suona al primo tocco; con l'interruttore del silenzioso; con la musica accesa, nelle due posizioni di «Suona anche in silenzioso»

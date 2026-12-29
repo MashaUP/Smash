@@ -57,7 +57,7 @@ export async function provaTelefono({ adb, apk, vecchio = false, cancella = fals
   const apri = () => { const r = shell('am', 'start', '-W', '-n', `${APP}/.Smash`); aperta = r.slice(Math.max(0, r.indexOf('Status'))).replace(/\s+/g, ' ').trim(); return r; };
   /** La schermata iniziale del telefono è tornata, e ferma. Si riapre l'app solo dopo, come farebbe una persona: riaprendola nell'istante in cui si chiude, su Android 14 la schermata iniziale le torna davanti. */
   const aCasa = (secondi) => finche(() => davanti() && !nostra() && schermo().pezzi.length, secondi);
-  const riapri = async () => { if (!(await aCasa(40))) throw new Error(`dopo 40 secondi davanti c'è ancora ${davanti() || 'niente'}`); apri(); await finche(nostra, 15); };
+  const lasciata = async () => { if (!(await aCasa(40))) throw new Error(`dopo 40 secondi davanti c'è ancora ${davanti() || 'niente'}`); }, riapri = async () => { await lasciata(); apri(); await finche(nostra, 15); };
   /** Smash! davanti, sulla Home (il contatore c'è solo lì). Ogni prova parte da qui e conta da quanto c'era: così si può rifare. */
   const pronta = async () => { if (!nostra()) await riapri(); else if (!schermo().pezzi.some((x) => SMASH.test(x.nome))) await tocca(await trova(/^Home$/)); return conti(); };
   /** Una prova si rifà da capo solo se l'ha disturbata un'altra app, e resta scritto. Se sbaglia Smash!, è fallita e basta. */
@@ -93,6 +93,8 @@ export async function provaTelefono({ adb, apk, vecchio = false, cancella = fals
     });
     await prova('Indietro dalla Home la mette da parte; riaprendola i conti ci sono', async () => { const n = await pronta(); tasto('KEYCODE_BACK'); await riapri(); await azioni(n); });
     await prova('chiusa dal sistema e riaperta: i conti ci sono ancora', async () => { const n = await pronta(); shell('am', 'force-stop', APP); await riapri(); await azioni(n); scatta('6-riaperta'); });
+    // La pagina ci mette un po' ad aprirsi: chi esce in quel momento la trova a metà. Se qualcosa non va lo dice l'ultima prova, che legge il registro
+    await prova('aperta e lasciata subito, tre volte: i conti ci sono ancora', async () => { const n = await pronta(); for (const ms of [0, 300, 900]) { shell('am', 'force-stop', APP); await lasciata(); apri(); await aspetta(ms); tasto('KEYCODE_HOME'); } await riapri(); await azioni(n); });
     await prova('installata di nuovo sopra, come un aggiornamento: i conti ci sono ancora', async () => { const n = await pronta(); installa(); await aCasa(20); apri(); await azioni(n); });
     await prova('senza rete, dal primo avvio dopo una nuova installazione', async () => { shell('pm', 'clear', APP); for (const r of reti) shell('svc', r, 'disable'); try { await riapri(); await tocca(await trova(PASS)); await azioni(1); } finally { for (const r of reti) shell('svc', r, 'enable'); } });
   }

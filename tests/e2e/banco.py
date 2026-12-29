@@ -9,8 +9,13 @@ from attrezzi import CONTROLLA, GUARDA_HOME, ORECCHIO, RADICE, Server, finche, i
 
 CHROME = os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('chromium')
 # Da qui non si esce mai dal computer: dentro l'app c'è l'indirizzo del server vero della lobby, e nessuna prova deve arrivarci, nemmeno per sbaglio
-ARGOMENTI = ['--autoplay-policy=document-user-activation-required', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost']; LONTANI = ('raw.githubusercontent', 'googleapis.com', 'firebasedatabase.app')
+ARGOMENTI = ['--autoplay-policy=document-user-activation-required', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost']; LONTANI = ('raw.githubusercontent', 'api.github.com', 'googleapis.com', 'firebasedatabase.app')
 PROVE = []
+# Ciò che GitHub risponde davvero sulla release 1.0.0 (28 dicembre 2026), solo le voci che contano
+USCITA = {'tag_name': 'v1.0.0', 'published_at': '2026-12-28T16:39:12Z', 'assets': [{'name': 'Smash.apk', 'state': 'uploaded', 'size': 1902874}, {'name': 'Smash.apk.sha256', 'state': 'uploaded', 'size': 76}]}
+# La memoria del browser che risponde solo quando lo dice la prova: su un telefono affaticato ci mette un po', e intanto può succedere di tutto
+LENTA = """(() => { const apri = IDBFactory.prototype.open, ferme = []; let va = false; window.__ferme = () => ferme.length; window.__risponde = () => { va = true; for (const f of ferme.splice(0)) f(); };
+  IDBFactory.prototype.open = function (...r) { const q = apri.apply(this, r); let f = null; Object.defineProperty(q, 'onsuccess', { get: () => f, set: (x) => { f = x; } }); q.addEventListener('success', (e) => { const fatto = () => f?.call(q, e); if (va) fatto(); else ferme.push(fatto); }); return q; }; })()"""
 
 
 def prova(titolo, **opzioni):
@@ -32,6 +37,10 @@ class App:
     def sveglia(self):
         """Dà al browser il permesso di suonare senza toccare niente, e aspetta che l'audio sia sveglio: su una macchina carica ci mette un po', e la prova parlerebbe di quello."""
         c = self.c.new_cdp_session(self.g); c.send('Runtime.evaluate', {'expression': '__contesti.at(-1)?.resume()', 'userGesture': True, 'awaitPromise': True}); c.detach(); finche(lambda: self.js("() => __contesti.at(-1)?.state === 'running'"), "l'audio si sveglia", 10); return self
+    def si_apre(self, dove=''):
+        """Apre la pagina e si ferma a metà: l'app ascolta già, ma dati e audio non ci sono ancora. Va avanti con aperta()."""
+        self.c.add_init_script(LENTA); self.apri(dove, attendi=False); finche(lambda: self.js('() => window.__ferme?.()'), 'l’app chiede i suoi dati', 10); return self
+    def aperta(self): self.js('() => __risponde()'); self.g.wait_for_selector('html[data-suoni]', state='attached', timeout=20000); return self.disegnata()
     def ricarica(self): self.g.reload(); self.g.wait_for_selector('html[data-suoni]', state='attached'); return self
     def vai(self, dove): v = f'.nav a[href="#{dove}"]'; self.g.locator(v).click(); self.g.wait_for_timeout(80); self.g.locator(v + '[aria-current=page]').wait_for(state='attached'); return self.disegnata()
     def js(self, f, a=None): return self.g.evaluate(f, a)
@@ -104,7 +113,7 @@ def corri(filtri):
                 if o.get('sola'): f(p, server, tmp)
                 else:
                     c = b.new_context(**{'locale': 'it-IT', 'timezone_id': 'Europe/Rome', 'service_workers': 'block', 'accept_downloads': True, **(TELEFONO if o.get('telefono') else COMPUTER), **o.get('contesto', {})}); c.add_init_script(ORECCHIO)
-                    c.route('https://raw.githubusercontent.com/**', o['github'] if 'github' in o else lambda r: r.fulfill(status=404)); a = App(c, server.base, errori); a.tmp = tmp; a.apri(o.get('dove', '')) if o.get('apri', True) else None; a.sveglia() if o.get('apri', True) and not o.get('fredda') else None; f(a)
+                    c.route('https://raw.githubusercontent.com/**', o['github'] if 'github' in o else lambda r: r.fulfill(status=404)); c.route('https://api.github.com/**', o.get('uscita') or (lambda r: r.fulfill(json=USCITA))); a = App(c, server.base, errori); a.tmp = tmp; a.apri(o.get('dove', '')) if o.get('apri', True) else None; a.sveglia() if o.get('apri', True) and not o.get('fredda') else None; f(a)
                 assert not errori or o.get('errori'), '; '.join(errori[:3]); ok += 1; print(f'  ✔ {titolo} ({time.time() - q:.1f} s)', flush=True)
             except Exception as e:
                 ko.append((titolo, *motivo(e))); print(f'  ✖ {titolo}\n      ' + ('\n      '.join(str(e).strip().split('\n')[:14])), flush=True)

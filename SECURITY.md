@@ -11,7 +11,8 @@ L'unica parte che passa da un server è la [lobby su più telefoni](#la-lobby-su
 | Che cosa | Verso chi | Quando |
 | --- | --- | --- |
 | Il caricamento del sito | GitHub Pages | All'apertura, e quando c'è una versione nuova. Mai nell'app Android |
-| La lettura di `version.json` e `links.json` | GitHub (`raw.githubusercontent.com`) | Premendo «Cerca aggiornamento», e da sola al massimo ogni 12 ore |
+| La lettura di `version.json` e `links.json` | GitHub (`raw.githubusercontent.com`) | Aprendo «Aggiornamenti», e da sola al massimo ogni 12 ore |
+| La domanda «qual è l'ultima release?» | GitHub (`api.github.com`) | Sul sito aprendo «Scarica l'app»; nell'app Android aprendo «Aggiornamenti», e da sola al massimo ogni 12 ore |
 | Il download di un aggiornamento | GitHub, solo app Android | Solo premendo «Scarica e installa» |
 | Nome, pressioni, emoji e votazioni di una lobby su più telefoni | Firebase, di Google | Solo mentre la usi |
 | Un link che tocchi tu (Ko-fi, Discord, GitHub) | Il sito che apri | Quando lo tocchi |
@@ -73,7 +74,7 @@ Per importare un audio si usa il selettore di file di Android: l'app vede solo i
 
 - **Audio.** Si riconosce il tipo dal contenuto e non dal nome, si controllano misura e durata, si decodifica per intero prima di salvarlo. Un file rovinato o incompleto non entra.
 - **Backup.** Si controllano i codici di ogni file dello ZIP, le misure dichiarate e ogni campo dei dati. Ciò che non torna si scarta, e prima di sostituire qualcosa l'app mostra che cosa c'è dentro e chiede conferma.
-- **Link.** `links.json` può cambiare solo indirizzi di `github.com`, `discord.gg`, `discord.com`, `ko-fi.com` e `mashaup.github.io`. Il resto si ignora.
+- **Link.** `links.json` può cambiare solo indirizzi di `github.com`, `discord.gg`, `discord.com`, `ko-fi.com` e `mashaup.github.io`; quello dell'app Android solo in `github.com`. Il resto si ignora.
 - **Dati della lobby.** Nomi, domande ed emoji degli altri si mostrano come testo, mai come pagina, e ogni campo si ricontrolla: ciò che non torna si scarta.
 
 ## Aggiornamenti dell'app Android

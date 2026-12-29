@@ -1,4 +1,5 @@
 // I mattoni dell'interfaccia: icone, interruttori, scelte, cursori.
+import { qr, tracciato } from '../nucleo/qr.js';
 import { h } from './disegna.js';
 import { ICONE } from './icone.js';
 import { ICONE_SUONI } from './icone-suoni.js';
@@ -35,6 +36,10 @@ export const rigaTasto = ({ icona: i, nome, nota, valore, fai, href, spento = fa
 export const sezione = (titolo, ...dentro) => h('section', { class: 'sezione' }, h('h2', { class: 'sezione-titolo' }, titolo), h('div', { class: 'scheda' }, dentro));
 
 export const vuoto = ({ icona: i, titolo, testo, tasto }) => h('div', { class: 'vuoto' }, icona(i), h('h3', null, titolo), testo && h('p', null, testo), tasto);
+
+const quadri = new Map();
+/** Il codice QR di un indirizzo. Calcolarlo costa, e di solito è sempre lo stesso: si tiene. */
+export function quadroQr(indirizzo, nome) { if (!quadri.has(indirizzo)) { const m = qr(indirizzo); quadri.set(indirizzo, { n: m.length + 8, d: tracciato(m) }); } const { n, d } = quadri.get(indirizzo); return h('svg', { class: 'qr', viewBox: `-4 -4 ${n} ${n}`, role: 'img', 'aria-label': nome }, h('rect', { x: -4, y: -4, width: n, height: n }), h('path', { d })); }
 
 /** Barra Smash contro Pass: la lettera e il numero dicono la stessa cosa del colore. */
 export const barra = (smash, pass) => h('div', { class: 'barra', role: 'img', 'aria-label': `Smash ${smash}%, Pass ${pass}%` }, h('span', { class: 'di-smash', style: { 'flex-grow': Math.max(smash, 0.001) } }), h('span', { class: 'di-pass', style: { 'flex-grow': Math.max(pass, 0.001) } }));

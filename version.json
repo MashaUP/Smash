@@ -1,16 +1,17 @@
 {
-  "version": "1.1.1",
+  "version": "1.2.0",
   "date": "2026-12-29",
   "notes": [
+    "Una sezione «Aggiornamenti» nelle Impostazioni: che versione hai, che cosa porta quella nuova, e lo scaricamento seguito passo per passo",
+    "Sul sito c'è la pagina «Scarica l'app»: l'APK arriva direttamente dall'ultima release di GitHub, e spiega come si installa",
     "Ognuno dal suo telefono: crea una lobby, gli altri entrano con il QR, il link o un codice. Fino a 30 persone, anche lontane",
     "Classifiche dal vivo: Smash, Pass, Mega, Soundboard e pulsante per pulsante. Chi le vede lo decide l'host",
     "Votazioni anonime con domande e risposte libere: i risultati compaiono a tutti nello stesso momento",
     "Reazioni con qualsiasi emoji della tastiera, e una barra rapida da comporre con le tue",
     "A fine serata premi sui numeri veri e un riepilogo da condividere, come immagine o con un link",
     "Da soli non cambia niente: senza account, e anche senza rete",
-    "Corretto: con Firefox dal 115 al 124 un pulsante con un'emoji come icona impediva di leggere i dati",
-    "Corretto: su un telefono affaticato due tocchi svelti potevano fare due volte la stessa cosa, o uno dei due perdersi",
-    "Corretto: nelle votazioni il server accettava una risposta che non esiste"
+    "Corretto: aprendo l'app Android e uscendo subito compariva un errore, e l'audio restava acceso in sottofondo",
+    "Corretto: con Firefox dal 115 al 124 un pulsante con un'emoji come icona impediva di leggere i dati; su un telefono affaticato due tocchi svelti potevano valere doppio, o perdersi"
   ],
   "minAndroid": "8.0"
 }

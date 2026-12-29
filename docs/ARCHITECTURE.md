@@ -9,7 +9,7 @@ sito/                     il sito, pronto da pubblicare; l'app Android contiene 
   js/nucleo/              regole pure: niente schermo, niente memoria, niente orologio
   js/audio/               motore audio, suoni pronti, importazione, onda disegnata
   js/dati/                archivio (IndexedDB), stato, suoni importati
-  js/piattaforma/         ciò che cambia tra sito e Android; aggiornamenti, installazione, link, report
+  js/piattaforma/         ciò che cambia tra sito e Android; aggiornamenti, installazione, APK da scaricare, link, report
   js/rete/                la lobby su più telefoni: identità anonima, collegamento, coda delle azioni
   js/librerie/            Firebase, preso da npm così com'è (scripts/librerie.mjs)
   js/ui/                  schermate e componenti
@@ -123,6 +123,10 @@ Stanno tutte in `js/piattaforma/` e in `android/`.
 | Vibrazione | Chrome su Android; non su iPhone né Firefox | Sì |
 | Salvare un backup | Download | Finestra «Salva in» di Android |
 | Tasto Indietro | Cronologia del browser | Chiude la finestra, poi torna alla Home, poi esce |
+
+**I segnali del telefono** (app da parte, ritorno, telefonata, Indietro) possono arrivare mentre la pagina si sta ancora aprendo: basta uscire subito. In `avvio.js` chi li riceve non dà per scontato che dati e audio ci siano già.
+
+**Quale versione c'è.** Il sito guarda `version.json` su `main`, l'app Android l'ultima release con il suo APK (`js/piattaforma/scarica.js`): l'APK arriva dopo i file, e annunciarlo prima vorrebbe dire proporre qualcosa che non si può scaricare.
 
 ## Scelte, e perché
 

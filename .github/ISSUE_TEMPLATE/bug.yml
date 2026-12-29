@@ -12,7 +12,7 @@ body:
     id: versione
     attributes:
       label: Versione
-      description: La trovi in Impostazioni, alla voce «Cerca aggiornamento».
+      description: La trovi in Impostazioni, alla voce «Aggiornamenti».
       placeholder: "1.0.0"
     validations:
       required: true

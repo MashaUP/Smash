@@ -90,6 +90,7 @@ def _(a):
     for t in ('neon', 'arcade', 'chiaro', 'festa'):
         a.d.get(a.base + '#impostazioni'); a.fermo(200); a.js(f'document.querySelector("input[name=tema][value={t}]").click()')
         for d in ('home', 'soundboard', 'gruppo', 'impostazioni'): a.vai(d); a.fermo(250); guai += [f'[{t}] {d}: {x}' for x in a.js('return (' + CONTROLLA + ')(false)') + (a.js('return (' + GUARDA_HOME + ')()') if d == 'home' else [])]
+        for d in ('scarica', 'impostazioni/aggiornamenti'): a.d.get(a.base + '#' + d); a.fermo(250); vero(a.js('return document.querySelectorAll(".scarico h2").length') == 1, f'{d}: la pagina non si è aperta'); guai += [f'[{t}] {d}: {x}' for x in a.js('return (' + CONTROLLA + ')(false)')]
     if os.environ.get('FOTO'): a.vai('home'); a.fermo(300); a.d.save_screenshot(os.environ['FOTO'])
     vero(not guai, '\n      '.join(guai[:12]))
 @prova('una serata nella lobby su più telefoni: entrare, premere, reagire, votare, chiudere', sola=True)

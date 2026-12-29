@@ -51,11 +51,11 @@ Le lobby scadute le cancella la prima persona che ne crea una nuova. Per svuotar
 5. Carica i file su `main`. Il lavoro CI ripete le prove e pubblica il sito: **la versione nuova del sito è già in linea qui**, senza aspettare la release. Il lavoro App Android costruisce l'APK, da provare prima di pubblicarlo.
 6. Su GitHub: Releases › Draft a new release, tag `vx.y.z`, titolo e testo brevi, Publish. Il lavoro Release controlla che il tag sia la versione, rifà le prove, costruisce l'APK, lo allega con la sua impronta e lo annuncia su Discord.
 
-Carica prima i file e pubblica la release subito dopo: tra i due momenti l'app Android vede la versione nuova ma non trova ancora l'APK, e risponde di riprovare tra qualche minuto.
+Carica prima i file e pubblica la release subito dopo. Dalla 1.2.0 l'app Android e la pagina «Scarica l'app» guardano l'ultima release: finché non pubblichi quella nuova danno la versione di prima. Le app fino alla 1.1 guardano invece i file su `main`: annunciano subito la versione nuova, e finché la release non c'è rispondono di riprovare tra qualche minuto.
 
 ## Che cosa si cambia senza una versione nuova
 
-`links.json`: indirizzi di Ko-fi, Discord, GitHub e delle segnalazioni. Alza `revision` e carica solo quel file. Le app lo rileggono al massimo ogni 12 ore. `"enabled": false` nasconde un link. Dentro l'app ci sono valori di riserva, per quando GitHub non risponde: si aggiornano con la versione seguente, lanciando `npm run prepara`.
+`links.json`: indirizzi di Ko-fi, Discord, GitHub e delle segnalazioni. Alza `revision` e carica solo quel file. Le app lo rileggono al massimo ogni 12 ore. `"enabled": false` nasconde un link; su `android` spegne la pagina «Scarica l'app», che dall'indirizzo `…/releases/latest` ricava quello dell'APK. Dentro l'app ci sono valori di riserva, per quando GitHub non risponde: si aggiornano con la versione seguente, lanciando `npm run prepara`.
 
 Tutto il resto dentro `sito/` è una versione nuova: mai due contenuti diversi con lo stesso numero.
 

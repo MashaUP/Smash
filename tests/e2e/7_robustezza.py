@@ -1,7 +1,7 @@
 import random
 from banco import *
 
-DOVE = ('home', 'soundboard', 'gruppo', 'gruppo/turni', 'gruppo/lobby', 'impostazioni', 'impostazioni/suoni', 'impostazioni/privacy', 'impostazioni/informazioni')
+DOVE = ('home', 'soundboard', 'gruppo', 'gruppo/turni', 'gruppo/lobby', 'impostazioni', 'impostazioni/suoni', 'impostazioni/privacy', 'impostazioni/informazioni', 'impostazioni/scarica', 'impostazioni/aggiornamenti')
 SENZA_NOME = """() => { const v = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[inert]'); }, nome = (e) => (e.getAttribute('aria-label') ?? '').trim() || (e.labels?.length ? [...e.labels].map((l) => l.textContent.trim()).join(' ') : '') || (document.getElementById(e.getAttribute('aria-labelledby') ?? '')?.textContent ?? '').trim() || e.textContent.trim() || e.title; return [...document.querySelectorAll('button, a[href], input, select, summary, [role=button], [role=tab]')].filter((e) => v(e) && !e.closest('[aria-hidden="true"]') && !nome(e)).map((e) => e.outerHTML.slice(0, 160)); }"""
 def partite(a):
     """Una partita a turni, una lobby e un suono importato, per avere tutte le schermate piene."""
@@ -10,7 +10,7 @@ def partite(a):
 @prova('ogni comando ha un nome per i lettori di schermo, in tutte le schermate e finestre')
 def _(a):
     partite(a); senza = []
-    for d in ('home', 'soundboard', 'gruppo', 'impostazioni', 'impostazioni/suoni', 'impostazioni/informazioni'): a.g.goto(a.base + '#' + d); a.fermo(80); senza += [f'{d}: {x}' for x in a.js(SENZA_NOME)]
+    for d in ('home', 'soundboard', 'gruppo', 'impostazioni', 'impostazioni/suoni', 'impostazioni/informazioni', 'impostazioni/scarica', 'impostazioni/aggiornamenti'): a.g.goto(a.base + '#' + d); a.fermo(80); senza += [f'{d}: {x}' for x in a.js(SENZA_NOME)]
     a.vai('home'); a.g.get_by_role('button', name=re.compile('^Voci e pacchetti')).click(); a.fermo(80); senza += a.js(SENZA_NOME); a.bottone('Chiudi').click(); a.vai('soundboard'); a.bottone('Modifica la Soundboard').click(); a.fermo(60); senza += a.js(SENZA_NOME); a.bottone('Modifica Bruh').click(); a.fermo(60); senza += a.js(SENZA_NOME); a.bottone('Cambia').click(); a.fermo(60); senza += a.js(SENZA_NOME); uguale(senza, [])
     uguale(a.js("() => [document.documentElement.lang, document.querySelectorAll('main').length, document.querySelectorAll('h1').length <= 1]"), ['it', 1, True])
 @prova('solo tastiera: si raggiunge tutto, si apre, si chiude, e si torna dov’eri')
@@ -52,6 +52,11 @@ def _(a):
     def due(b): b.scroll_into_view_if_needed(); x, y = a.centro(b); a.g.mouse.click(x, y); a.g.mouse.click(x, y)
     a.g.get_by_role('button', name=re.compile('Cambia o gestisci$')).click(); a.bottone('Gestisci Meme').click(); due(a.bottone('Duplica')); infine(lambda: a.g.locator('dialog[open]').count(), 1); a.fermo(300); uguale(nomi(), ['Meme', 'Meme copia', 'Music'], 'due tocchi su «Duplica», una copia sola:')
     f.get_by_role('button', name=re.compile('^Nuova Soundboard')).click(); n = a.g.get_by_label('Nome', exact=True); n.fill('Feste'); n.press('Enter'); a.g.keyboard.press('Enter'); infine(lambda: a.g.locator('dialog[open]').count(), 0); a.fermo(300); a.g.get_by_role('button', name=re.compile('Cambia o gestisci$')).click(); f.wait_for(); uguale(nomi().count('Feste'), 1, f'due Invio, una Soundboard sola: {nomi()}'); f.locator('.voce-tasto', has_text='Meme').first.click(); a.bottone('Modifica Bruh').click(); due(a.bottone('Sposta avanti')); infine(lambda: a.g.locator('.posizione .riga-nome').inner_text(), 'Posto 3 di 9', 'due passi:')
+@prova('tasti, tocchi e indirizzi mentre l’app si sta ancora aprendo: nessun errore, e si arriva dove si voleva', apri=False)
+def _(a):
+    a.si_apre()
+    for k in ('s', 'Escape', '1', 'ArrowRight', 'Space'): a.g.keyboard.press(k)
+    a.g.mouse.click(400, 300); a.js("() => { for (const [d, e] of [[window, 'blur'], [document, 'visibilitychange'], [window, 'pagehide']]) d.dispatchEvent(new Event(e)); setTimeout(() => { location.hash = '#gruppo'; }); }"); a.pausa(100); uguale(a.errori, []); a.aperta().fermo(100); uguale(a.avviso(), ''); uguale(a.g.locator('h1').inner_text(), 'In gruppo'); a.vai('home'); a.premi('smash').fermo(80); uguale(a.partiti(), ['smash-lui']); uguale(a.conti()[0], 1)
 @prova('indirizzi inventati: si finisce in un posto sensato, senza errori')
 def _(a):
     for d in ('#niente', '#impostazioni/niente', '#gruppo/turni/xyz', '#gruppo/boh/1', '#soundboard/zzz/%E0%A4%A', '#//'): a.g.goto('about:blank'); a.g.goto(a.base + d); a.g.wait_for_selector('html[data-suoni]', state='attached'); a.fermo(60); vero(a.g.locator('main').inner_text().strip() != '', d)

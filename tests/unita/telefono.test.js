@@ -30,7 +30,7 @@ function telefono({ vecchio = false, lento = 200, blocca = '', bloccaChi = LANCI
     am: ([c, chi]) => { if (c === 'start') { t.davanti = NOSTRA; return 'Starting: Intent { cmp=x }\nStatus: ok\nLaunchState: COLD\nTotalTime: 812\nComplete\n'; } if (c === 'force-stop' && chi === APP) chiusa(); else if (c === 'broadcast' || chi === t.bloccata) t.bloccata = ''; return ''; },
     uiautomator: () => { t.file = disegna(); return ''; }, rm: () => { t.file = ''; return ''; }, svc: () => '',
     settings: ([c, , k, v]) => { if (c === 'get') return `${t.impostazioni[k] ?? 'null'}\n`; t.impostazioni[k] = c === 'delete' ? 'null' : v; if (k === 'user_rotation') t.girato = v === '1' ? 1 : 0; return ''; },
-    input: ([c, x, y]) => { if (c !== 'keyevent') tocco(Number(x), Number(y)); else if (!siBlocca('indietro') && t.davanti === NOSTRA) { if (t.pagina === 'soundboard') t.pagina = 'home'; else if (!sordo) chiusa(); } return ''; },
+    input: ([c, x, y]) => { if (c !== 'keyevent') tocco(Number(x), Number(y)); else if (x === 'KEYCODE_HOME') chiusa(); else if (!siBlocca('indietro') && t.davanti === NOSTRA) { if (t.pagina === 'soundboard') t.pagina = 'home'; else if (!sordo) chiusa(); } return ''; },
   };
   const adb = (...a) => {
     t.adesso += 40; t.comandi.push(a.join(' ')); if (t.poi && t.adesso >= t.poi.quando) { t.davanti = t.poi.chi; t.poi = null; }
@@ -41,7 +41,7 @@ function telefono({ vecchio = false, lento = 200, blocca = '', bloccaChi = LANCI
 }
 
 test('telefono: quando va tutto bene passano tutte, e alla fine le impostazioni sono quelle di prima', async () => {
-  const t = telefono(), prima = { ...t.impostazioni }, r = await t.lancia(); assert.deepEqual(r.fallite, []); assert.equal(r.esiti.length, 12); assert.equal(r.webview, '113.0.5672.136'); assert.deepEqual(t.impostazioni, prima);
+  const t = telefono(), prima = { ...t.impostazioni }, r = await t.lancia(); assert.deepEqual(r.fallite, []); assert.equal(r.esiti.length, 13); assert.equal(r.webview, '113.0.5672.136'); assert.deepEqual(t.impostazioni, prima);
   assert.ok(t.comandi.includes('shell svc wifi enable')); assert.ok(!t.comandi.some((c) => c.startsWith('shell svc data')), 'i dati erano già spenti: non vanno accesi'); assert.deepEqual(annotazioni(r), []);
 });
 test('telefono: un WebView troppo vecchio registra per forza un errore di sintassi, e non è un guasto; su uno recente sì', async () => {
@@ -53,7 +53,7 @@ test('telefono: una schermata iniziale lenta a tornare non fa fallire niente (An
   for (const lento of [200, 1500, 6000]) assert.deepEqual((await telefono({ lento }).lancia()).fallite, [], `${lento} ms`); const r = await telefono({ sordo: true }).lancia(); assert.equal(r.fallite.length, 1); assert.match(r.fallite[0].perche, /davanti c'è ancora io\.github\.mashaup\.smash/);
 });
 test('telefono: se si blocca un’altra app (Android 15) la si chiude e la prova si rifà una volta, coi conti giusti, e resta scritto', async () => {
-  for (const blocca of ['soundboard', 'smash', 'indietro']) { const t = telefono({ blocca }), r = await t.lancia(); assert.deepEqual(r.fallite, [], blocca); assert.equal(r.esiti.length, 12); assert.ok(t.comandi.includes(`shell am force-stop ${LANCIATORE}`)); const a = annotazioni(r); assert.equal(a.length, 1); assert.match(a[0], /^::notice title=.*rifatta, si era bloccata un'altra app \(com\.google\.android\.apps\.nexuslauncher\)/); }
+  for (const blocca of ['soundboard', 'smash', 'indietro']) { const t = telefono({ blocca }), r = await t.lancia(); assert.deepEqual(r.fallite, [], blocca); assert.equal(r.esiti.length, 13); assert.ok(t.comandi.includes(`shell am force-stop ${LANCIATORE}`)); const a = annotazioni(r); assert.equal(a.length, 1); assert.match(a[0], /^::notice title=.*rifatta, si era bloccata un'altra app \(com\.google\.android\.apps\.nexuslauncher\)/); }
 });
 test('telefono: se si blocca Smash! è un errore, e non si rifà niente', async () => { const t = telefono({ blocca: 'soundboard', bloccaChi: APP }), r = await t.lancia(); assert.match(r.fallite[0].perche, /Android dice «Application Not Responding: io\.github\.mashaup\.smash»/); assert.match(r.fallite[0].titolo, /^Soundboard/); assert.doesNotMatch(r.detto, /La rifaccio/); });
 test('telefono: su un telefono vero dove Smash! c’è già non si tocca niente, salvo --cancella', async () => {

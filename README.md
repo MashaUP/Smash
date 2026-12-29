@@ -2,7 +2,7 @@
 
 Due pulsanti, **Smash** e **Pass**, e il suono parte all'istante. Attorno, per chi li vuole, una Soundboard da personalizzare e i giochi di gruppo: su un telefono solo, oppure ognuno dal suo.
 
-**[Apri Smash!](https://mashaup.github.io/Smash/)** · gratis, senza account, senza pubblicità, anche senza rete.
+**[Apri Smash!](https://mashaup.github.io/Smash/)** · **[Scarica l'app Android](https://mashaup.github.io/Smash/#scarica)** · gratis, senza account, senza pubblicità, anche senza rete.
 
 ![La Home, la Soundboard e la Lobby](docs/schermate/gioco.jpg)
 
@@ -26,7 +26,7 @@ Due pulsanti, **Smash** e **Pass**, e il suono parte all'istante. Attorno, per c
 | --- | --- |
 | **Browser** | Apri [mashaup.github.io/Smash](https://mashaup.github.io/Smash/). Non serve altro |
 | **Installata dal browser** | Chrome, Edge, Android: Impostazioni › Installa Smash!. iPhone e iPad: Safari › Condividi › Aggiungi alla schermata Home |
-| **App Android** | Scarica `Smash.apk` dall'[ultima versione](https://github.com/MashaUP/Smash/releases/latest) e aprilo. Serve Android 8 o più recente ([dettagli](docs/ANDROID.md)) |
+| **App Android** | Dal telefono apri [Scarica l'app](https://mashaup.github.io/Smash/#scarica): l'APK arriva dall'[ultima release](https://github.com/MashaUP/Smash/releases/latest). Serve Android 8 o più recente ([dettagli](docs/ANDROID.md)) |
 
 Le tre versioni sono la stessa app. **La memoria invece è separata:** ciò che fai nel sito non compare nell'app Android, e viceversa. Per spostare tutto: Impostazioni › Salva un backup, poi Ripristina un backup dall'altra parte.
 
@@ -59,7 +59,7 @@ Chi crea la lobby è l'host. Dall'ingranaggio decide chi vede le classifiche (tu
 ## Aggiornamenti
 
 - **Sito:** la versione nuova si scarica da sola e te lo dice. Si passa a quella nuova quando premi «Aggiorna», mai a metà partita.
-- **Android:** Impostazioni › Cerca aggiornamento. L'app scarica l'APK, controlla che sia integro e con la stessa firma, poi Android ti chiede conferma.
+- **Android:** Impostazioni › Aggiornamenti dice che versione hai e che cosa porta quella nuova. L'app scarica l'APK, controlla che sia integro e con la stessa firma, poi Android ti chiede conferma.
 
 I dati restano. Che cosa cambia in ogni versione: [CHANGELOG](CHANGELOG.md).
 
@@ -75,7 +75,7 @@ I dati restano. Che cosa cambia in ogni versione: [CHANGELOG](CHANGELOG.md).
 
 ## Privacy
 
-Tutto resta sul tuo dispositivo: audio importati, nomi di chi gioca, voti, contatori. Non ci sono account né statistiche. La rete serve per aprire il sito, per leggere due file pubblici su GitHub (versione e link) e, su Android, per scaricare un aggiornamento se lo chiedi.
+Tutto resta sul tuo dispositivo: audio importati, nomi di chi gioca, voti, contatori. Non ci sono account né statistiche. La rete serve per aprire il sito, per leggere due file pubblici su GitHub (versione e link), per chiedergli qual è l'ultima app Android e, su Android, per scaricare un aggiornamento se lo chiedi.
 
 **Fa eccezione la lobby su più telefoni, e solo se la usi:** nome, pressioni, emoji e votazioni passano da un server (Firebase, di Google) e dopo una settimana scadono. I dettagli sono in [SECURITY.md](SECURITY.md).
 

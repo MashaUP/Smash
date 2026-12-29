@@ -6,6 +6,7 @@ import { basename, join, relative, resolve } from 'node:path';
 import { codice, PERMESSI, PUBBLICA } from './apk.mjs';
 import { firebaseConfig } from '../sito/js/config.js';
 import { MODELLI, PACCHETTI, SUONI } from '../sito/js/nucleo/catalogo.js';
+import { fonte } from '../sito/js/piattaforma/scarica.js';
 
 const RADICE = resolve(import.meta.dirname, '..'), guai = [], legge = (f) => readFileSync(join(RADICE, f), 'utf8'), guaio = (t) => guai.push(t), SALTA = new Set(['node_modules', 'dist', '.git', '__pycache__']);
 const tutti = (d = RADICE) => readdirSync(d).flatMap((n) => { const p = join(d, n); return SALTA.has(n) ? [] : statSync(p).isDirectory() ? tutti(p) : [relative(RADICE, p).replaceAll('\\', '/')]; });
@@ -23,9 +24,10 @@ if (existsSync(join(RADICE, 'CHANGELOG.md')) && !new RegExp(`^## ${v.replaceAll(
 let generati = ''; try { generati = String(execFileSync(process.execPath, [join(RADICE, 'scripts/prepara.mjs'), '--controlla'], { stdio: 'pipe' })); } catch (e) { guaio(`${String(e.stderr || e.stdout).trim()} Lancia «npm run prepara».`); }
 
 // ── Collegamenti ──
-const HOST = { github: ['github.com'], discord: ['discord.gg', 'discord.com'], kofi: ['ko-fi.com'] }, OVUNQUE = ['github.com', 'discord.gg', 'discord.com', 'ko-fi.com', 'mashaup.github.io'], links = json('links.json');
+const HOST = { github: ['github.com'], android: ['github.com'], discord: ['discord.gg', 'discord.com'], kofi: ['ko-fi.com'] }, OVUNQUE = ['github.com', 'discord.gg', 'discord.com', 'ko-fi.com', 'mashaup.github.io'], links = json('links.json');
 if (links.schemaVersion !== 1 || !Number.isInteger(links.revision)) guaio('links.json: mancano schemaVersion 1 e revision');
-for (const k of ['github', 'site', 'discord', 'kofi', 'documentation', 'changelog', 'bugs', 'ideas']) if (!links.links?.[k]) guaio(`links.json: manca «${k}»`);
+for (const k of ['github', 'site', 'discord', 'kofi', 'documentation', 'changelog', 'bugs', 'ideas', 'android']) if (!links.links?.[k]) guaio(`links.json: manca «${k}»`);
+if (links.links?.android?.enabled && !fonte(links.links.android)) guaio('links.json: «android» deve essere la pagina dell’ultima release (https://github.com/…/releases/latest): da lì il sito ricava l’indirizzo dell’APK');
 for (const [k, x] of Object.entries(links.links ?? {})) { let u; try { u = new URL(x.url); } catch { guaio(`links.json: indirizzo non valido in «${k}»`); continue; } if (u.protocol !== 'https:' || !(HOST[k] ?? OVUNQUE).includes(u.hostname)) guaio(`links.json: «${k}» punta a ${u.origin}, che non è tra gli indirizzi ammessi`); if (typeof x.enabled !== 'boolean' || typeof x.label !== 'string') guaio(`links.json: «${k}» senza enabled o label`); }
 
 // ── Il server della lobby su più telefoni: o tutte e due le voci, o nessuna ──
@@ -61,10 +63,10 @@ for (const f of file) {
   for (const [r, nome] of SEGRETI) if (r.test(t)) guaio(`${f}: sembra esserci un segreto (${nome})`);
 }
 
-// ── Privacy: l'app parla solo con sé stessa, con i due file pubblici su GitHub e, per la lobby su più telefoni, con Firebase ──
+// ── Privacy: l'app parla solo con sé stessa, con i due file pubblici su GitHub, con GitHub per sapere qual è l'ultima app Android e, per la lobby su più telefoni, con Firebase ──
 const regole = /content="(default-src [^"]+)"/.exec(legge('sito/index.html'))?.[1] ?? '';
-if (regole !== "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: https://raw.githubusercontent.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; object-src 'none'; base-uri 'none'; form-action 'none'") guaio('sito/index.html: la Content Security Policy è cambiata. Se l’app deve parlare con un altro sito va scritto in SECURITY.md e deciso insieme.');
-const NOTI = /^https?:\/\/(?:raw\.githubusercontent\.com|github\.com|ko-fi\.com|discord\.gg|discord\.com|www\.w3\.org|mashaup\.github\.io|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|[*\w$-]*(?:\.[\w-]+)?\.firebasedatabase\.app|localhost)(?:[/:;"'`$]|$)/;
+if (regole !== "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: https://raw.githubusercontent.com https://api.github.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; object-src 'none'; base-uri 'none'; form-action 'none'") guaio('sito/index.html: la Content Security Policy è cambiata. Se l’app deve parlare con un altro sito va scritto in SECURITY.md e deciso insieme.');
+const NOTI = /^https?:\/\/(?:raw\.githubusercontent\.com|api\.github\.com|github\.com|ko-fi\.com|discord\.gg|discord\.com|www\.w3\.org|mashaup\.github\.io|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|[*\w$-]*(?:\.[\w-]+)?\.firebasedatabase\.app|localhost)(?:[/:;"'`$]|$)/;
 for (const f of nostre) if (/^sito\/.*\.(js|html|css|svg|webmanifest)$/.test(f)) { const t = legge(f); for (const m of t.matchAll(/https?:\/\/[^\s"'`<>)\\]+/g)) if (!NOTI.test(m[0]) && !/^\s*(\/\/|\*|\/\*)/.test(t.slice(t.lastIndexOf('\n', m.index) + 1, m.index + 1))) guaio(`${f}: indirizzo esterno non previsto ${m[0]}`); if (/\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/.test(t)) guaio(`${f}: HTML o codice costruito da testo`); if (/google-analytics|gtag\(|sendBeacon|facebook\.net|sentry/i.test(t)) guaio(`${f}: qualcosa che somiglia a un tracciamento`); }
 
 // ── Licenze ──

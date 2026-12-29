@@ -15,7 +15,7 @@ Serve Android 8.0 o più recente, con «Android System WebView» 111 o più rece
 
 Intanto tre emulatori, con Android 11, 14 e 15, provano l'app e lasciano le schermate da guardare. Se qualcosa non va, il motivo è scritto nella stessa pagina, sotto **Annotations**. `app-android` è lo stesso APK con la sua impronta: serve agli altri lavori.
 
-**Con una release** l'APK e la sua impronta SHA-256 finiscono da soli tra i file della release, due o tre minuti dopo averla pubblicata.
+**Con una release** l'APK e la sua impronta SHA-256 finiscono da soli tra i file della release, due o tre minuti dopo averla pubblicata. Da lì lo prende la pagina [Scarica l'app](https://mashaup.github.io/Smash/#scarica) del sito, sempre all'indirizzo `https://github.com/MashaUP/Smash/releases/latest/download/Smash.apk`.
 
 ## Firma
 
@@ -23,7 +23,7 @@ Android accetta un aggiornamento solo se ha la stessa firma della versione insta
 
 **Non c'è niente da preparare.** Ogni APK è firmato con la chiave in `android/keystore/smash-pubblica.jks`, sempre la stessa, come in GameNight Show: una versione nuova si installa sopra quella vecchia e i dati restano. La chiave non va cambiata: `npm run apk` si ferma se la firma non è quella.
 
-**È pubblica, di proposito.** Chiunque può usarla per firmare un APK che Android scambia per un aggiornamento di Smash!. Per questo l'app va presa solo dalle [release](https://github.com/MashaUP/Smash/releases) di questo repository. «Cerca aggiornamento» fa già così, e controlla anche l'impronta.
+**È pubblica, di proposito.** Chiunque può usarla per firmare un APK che Android scambia per un aggiornamento di Smash!. Per questo l'app va presa solo dalle [release](https://github.com/MashaUP/Smash/releases) di questo repository. La pagina «Aggiornamenti» fa già così, e controlla anche l'impronta.
 
 **Se un giorno vuoi una chiave solo tua:**
 
@@ -43,15 +43,15 @@ Chi ha già l'app deve disinstallarla una volta: prima Impostazioni › Salva un
 
 ## Installarla
 
-1. Sul telefono scarica `Smash.apk` e aprilo.
+1. Sul telefono apri [mashaup.github.io/Smash/#scarica](https://mashaup.github.io/Smash/#scarica), premi «Scarica l'APK» e apri il file. Il browser può avvisare che è dannoso: lo fa con ogni app fuori dal Play Store.
 2. La prima volta Android chiede di permettere le installazioni da quel browser: è normale per un'app fuori dal Play Store. Dopo puoi togliere il permesso.
 3. Play Protect può avvisare che non conosce chi l'ha fatta.
 
 ## Aggiornamenti
 
-L'app guarda da sola se è uscita una versione nuova, al massimo ogni 12 ore: compare un puntino su Impostazioni, mai un avviso sopra ciò che stai facendo.
+L'app guarda da sola se è uscita una versione nuova, al massimo ogni 12 ore: compare un puntino su Impostazioni, mai un avviso sopra ciò che stai facendo. Conta l'ultima release di GitHub con il suo APK, non i file su `main`: finché la release non c'è, l'app non annuncia niente.
 
-Impostazioni › Cerca aggiornamento mostra versione installata, versione nuova e novità; premendo «Scarica e installa» prende l'APK dalla release e controlla, in quest'ordine:
+Impostazioni › Aggiornamenti mostra versione installata, versione nuova, data, peso e novità. Premendo «Scarica e installa» prende l'APK dalla release, dice a che punto è, e controlla, in quest'ordine:
 
 1. che arrivi da GitHub su una connessione cifrata;
 2. che l'impronta SHA-256 sia quella pubblicata;

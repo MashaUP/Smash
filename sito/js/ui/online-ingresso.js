@@ -1,7 +1,6 @@
 // La porta della lobby su più telefoni: crearla, entrarci con un codice, un link o un QR, dire chi si è. Il gioco vero è in online.js.
 import { app } from '../contesto.js';
 import { quanti, testoPulito } from '../nucleo/base.js';
-import { qr, tracciato } from '../nucleo/qr.js';
 import * as Board from '../nucleo/soundboard.js';
 import * as S from '../nucleo/stanza.js';
 import { link } from '../piattaforma/collegamenti.js';
@@ -12,7 +11,7 @@ import { avviso } from './avvisi.js';
 import { h, ridisegna, ridisegnaSubito } from './disegna.js';
 import { apri } from './finestre.js';
 import { coloreLibero } from './persone.js';
-import { faccia, icona, vuoto } from './pezzi.js';
+import { faccia, icona, quadroQr, vuoto } from './pezzi.js';
 import { su, vai } from './rotte.js';
 
 const { rete } = Rete; export const memoria = () => app.stato.leggi('online');
@@ -53,7 +52,7 @@ export async function condividi(codice, testo) {
   try { await navigator.clipboard.writeText(url); avviso('Link copiato: incollalo dove vuoi.', { tipo: 'bene' }); } catch { avviso(`Il link è ${url}`, { resta: true }); }
 }
 export const Codice = (c) => h('strong', { class: 'codice', 'aria-label': `Codice ${[...c].join(' ')}` }, h('span', { 'aria-hidden': 'true' }, c.slice(0, 3)), h('span', { 'aria-hidden': 'true' }, c.slice(3)));
-const quadri = new Map(), Qr = (codice) => { const u = indirizzo(codice); if (!quadri.has(u)) { const m = qr(u); quadri.set(u, { n: m.length + 8, d: tracciato(m) }); } const { n, d } = quadri.get(u); return h('svg', { class: 'qr', viewBox: `-4 -4 ${n} ${n}`, role: 'img', 'aria-label': 'Codice QR per entrare nella lobby' }, h('rect', { x: -4, y: -4, width: n, height: n }), h('path', { d })); };
+const Qr = (codice) => quadroQr(indirizzo(codice), 'Codice QR per entrare nella lobby');
 /** grande: nella sua finestra, per farlo inquadrare a chi sta un po' più in là. */
 export const Invito = (codice, { grande = false } = {}) => h('section', { class: `invito ${grande ? 'grande' : ''}`, 'aria-label': 'Come entrare' }, h('p', { class: 'nota' }, 'Per entrare inquadra il QR, oppure apri Smash!, vai in Gruppo e scrivi il codice.'), grande ? Qr(codice) : h('button', { class: 'qr-tasto', type: 'button', 'aria-label': 'Ingrandisci il codice QR', 'aria-haspopup': 'dialog', onclick: apriInvito }, Qr(codice)), h('div', { class: 'invito-testo' }, Codice(codice), h('button', { class: `tasto ${grande ? '' : 'piccolo'}`, type: 'button', onclick: () => void condividi(codice, `Entra nella lobby di Smash! con il codice ${codice}`) }, icona('fuori'), 'Manda il link')));
 

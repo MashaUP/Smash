@@ -2,6 +2,26 @@
 
 Le versioni seguono la forma `x.y.z`: il primo numero cambia quando qualcosa smette di essere compatibile, il secondo quando arriva una funzione, il terzo per le correzioni. Per ogni versione c'è scritto se i dati salvati cambiano forma.
 
+## 1.2.0 — 29 dicembre 2026
+
+**1.2.0** perché arrivano due pagine nuove, e tutto ciò che c'era resta compatibile. Anche la 1.1.1 è stata solo sul sito: chi arriva dalla 1.0.0 trova qui sotto tutte le novità.
+
+**Scarica l'app**
+- Una pagina del sito con l'APK preso direttamente dall'ultima release di GitHub: che versione è, di quando, quanto pesa e come si installa. Ha un indirizzo corto da mandare in giro: [mashaup.github.io/Smash/#scarica](https://mashaup.github.io/Smash/#scarica)
+- Si apre in cima alle Impostazioni e, sul computer, dal menu di lato, con un QR per passare al telefono. Su iPhone spiega come si aggiunge alla schermata Home
+- Se la release è appena uscita e il file non c'è ancora lo dice, invece di portare a una pagina che non esiste. Se GitHub non dice che versione è, il pulsante funziona lo stesso
+
+**Aggiornamenti**
+- Una sezione nell'app Android, in cima alle Impostazioni: che versione hai, se ce n'è una nuova, di quando è, quanto pesa e che cosa porta. «Scarica e installa» si segue passo per passo; se qualcosa va storto la pagina dice perché e lascia riprovare. C'è anche sul sito, tra le voci dell'app
+- L'app Android annuncia solo ciò che si può installare davvero: guarda la release con il suo APK. Prima guardava un file che cambia appena si caricano i sorgenti, e finché la release non usciva proponeva una versione che non si poteva scaricare
+
+**Corretto**
+- **App Android aperta e lasciata subito.** Tornandoci compariva «Qualcosa non ha funzionato», e nel frattempo l'audio restava acceso in sottofondo. *Causa:* Android avvisa la pagina che l'app non è più davanti, e la pagina voleva salvare dati e fermare un audio che non aveva ancora aperto. L'ha scoperto l'emulatore con Android 14. *Correzione:* in quel momento si ricorda solo se si è davanti, e l'audio parte quando ci si torna. Lo stesso errore compariva sul sito premendo `Esc`, o cambiando indirizzo, mentre si apriva
+
+**Da fare per chi pubblica:** niente di nuovo. Le regole di Firebase sono quelle della 1.1.1.
+
+**Dati e permessi Android:** come nella 1.1.1. Qual è l'ultima release adesso lo si chiede a GitHub (`api.github.com`): il sito aprendo «Scarica l'app», l'app Android cercando aggiornamenti.
+
 ## 1.1.1 — 29 dicembre 2026
 
 **1.1.1** perché corregge, senza funzioni nuove. La 1.1.0 è stata solo sul sito, per poche ore: chi arriva dalla 1.0.0 trova qui sotto tutte le novità.

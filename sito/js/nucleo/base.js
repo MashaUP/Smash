@@ -55,6 +55,9 @@ export function durata(s) {
   return intero < 60 ? `${intero} s` : `${Math.floor(intero / 60)}:${String(intero % 60).padStart(2, '0')} min`;
 }
 
+/** «29 dicembre 2026» */
+export const giornoPieno = (t) => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+
 /** «adesso», «5 min fa», «ieri alle 21:40», «12 dic alle 21:40» */
 export function quandoFu(t, ora = Date.now()) {
   const min = Math.floor((ora - t) / 60000), d = new Date(t), orario = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });

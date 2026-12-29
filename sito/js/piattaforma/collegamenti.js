@@ -2,8 +2,9 @@
 import { firebaseConfig } from '../config.js';
 import { COLLEGAMENTI } from './versione.js';
 
-export const GREZZO = 'https://raw.githubusercontent.com/MashaUP/Smash/main/';
-const HOST = { github: ['github.com'], discord: ['discord.gg', 'discord.com'], kofi: ['ko-fi.com'] }, OVUNQUE = ['github.com', 'discord.gg', 'discord.com', 'ko-fi.com', 'mashaup.github.io'], OGNI = 12 * 3600e3, CHIAVE = 'smash-link';
+/** I file del repository com'erano in un ramo o in una versione: main, v1.2.0… */
+export const GREZZO = 'https://raw.githubusercontent.com/MashaUP/Smash/';
+const HOST = { github: ['github.com'], android: ['github.com'], discord: ['discord.gg', 'discord.com'], kofi: ['ko-fi.com'] }, OVUNQUE = ['github.com', 'discord.gg', 'discord.com', 'ko-fi.com', 'mashaup.github.io'], OGNI = 12 * 3600e3, CHIAVE = 'smash-link';
 
 /** Ogni voce si controlla da sola: una sbagliata resta quella di serie e non fa cadere le altre. */
 export function valida(j, serie = COLLEGAMENTI) {
@@ -34,5 +35,5 @@ export function dallaMemoria() { const m = memoria.leggi(); if (m.dati) prendi(m
 /** Rilegge i link al massimo ogni 12 ore. Senza rete restano gli ultimi buoni. */
 export async function rileggi({ subito = false } = {}) {
   const m = memoria.leggi(); if (!subito && Date.now() - (m.quando ?? 0) < OGNI) return false;
-  try { const r = await fetch(`${GREZZO}links.json`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000) }); if (!r.ok) return false; const j = await r.json(); prendi(j); memoria.scrivi({ quando: Date.now(), dati: j }); return true; } catch { return false; }
+  try { const r = await fetch(`${GREZZO}main/links.json`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000) }); if (!r.ok) return false; const j = await r.json(); prendi(j); memoria.scrivi({ quando: Date.now(), dati: j }); return true; } catch { return false; }
 }

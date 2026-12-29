@@ -1,20 +1,21 @@
 // Impostazioni: ogni cosa ha già un valore buono, qui si cambia solo ciò che si vuole.
 import { app } from '../contesto.js';
 import { creaBackup, leggiBackup, BackupNonValido } from '../nucleo/backup.js';
-import { dimensione, quanti } from '../nucleo/base.js';
+import { dimensione, giornoPieno, quanti } from '../nucleo/base.js';
 import { Pressioni } from '../nucleo/pressione.js';
 import { daCapo, impostazioni as diSerie, SOGLIA } from '../nucleo/schema.js';
 import * as Miei from '../dati/miei-suoni.js';
 import * as Scelte from '../nucleo/scelte.js';
-import { agg, cerca, passa } from '../piattaforma/aggiornamenti.js';
+import { agg } from '../piattaforma/aggiornamenti.js';
 import { link } from '../piattaforma/collegamenti.js';
 import { annota, report } from '../piattaforma/diagnosi.js';
 import * as Installa from '../piattaforma/installa.js';
-import { android, haSilenzioso, infoAndroid, iOS, salvaFile, scaricaApk, vibra, vibraDisponibile } from '../piattaforma/piattaforma.js';
+import { android, haSilenzioso, installata, iOS, salvaFile, vibra, vibraDisponibile } from '../piattaforma/piattaforma.js';
+import { fonte } from '../piattaforma/scarica.js';
 import { DATA, NOVITA, VERSIONE } from '../piattaforma/versione.js';
 import * as Rete from '../rete/collegamento.js';
 import { dimentica } from '../rete/identita.js';
-import { avviso, togliAvviso } from './avvisi.js';
+import { avviso } from './avvisi.js';
 import { cambiaImp, imp, nomeDi, suonaAzione } from './azioni.js';
 import { h, ridisegna } from './disegna.js';
 import { apri, chiudiTutte, conferma } from './finestre.js';
@@ -31,11 +32,22 @@ const Temi = () => h('div', { class: 'temi', role: 'radiogroup', 'aria-label': '
 let esito = ''; const provaPressione = new Pressioni({ suAzione: (a) => { esito = a; if (imp().vibrazione) vibra(a === 'lunga' ? [35, 40, 90] : 15); ridisegna(); }, suCambio: (p) => { esito = p.stato === 'attesa' ? 'giu' : p.stato === 'annullata' ? '' : esito; ridisegna(); } });
 const ProvaPressione = () => h('button', { type: 'button', class: `prova-pressione ${esito}`, style: { '--soglia': `${imp().soglia}ms` }, onpointerdown: (e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); provaPressione.giu({ dito: e.pointerId, tasto: 'prova', ora: e.timeStamp, soglia: imp().soglia }); } }, onpointerup: (e) => provaPressione.su({ dito: e.pointerId, ora: e.timeStamp }), onpointercancel: (e) => provaPressione.annulla(e.pointerId), oncontextmenu: (e) => e.preventDefault() }, h('i', { 'aria-hidden': 'true' }), h('span', null, { '': 'Prova qui: tocca, poi tieni premuto', giu: 'Tieni premuto…', breve: 'Tocco breve: parte Smash', lunga: 'Pressione lunga: parte il Mega' }[esito]));
 
+/** Come si installa dal browser: il pulsante se il browser lo permette, altrimenti le istruzioni. Niente se è già installata. */
+export function RigaInstalla() {
+  const come = Installa.come(); if (come === 'gia') return null;
+  if (come === 'subito') return rigaTasto({ icona: 'telefono', nome: 'Installa Smash!', nota: 'Un’icona nella schermata Home, senza passare da uno store', fai: () => void Installa.installa().then((x) => { if (x) avviso('Smash! è installata.', { tipo: 'bene' }); ridisegna(); }) });
+  return rigaTasto({ icona: 'telefono', nome: 'Come installare Smash!', fai: () => void apri({ titolo: 'Installare Smash!', classe: 'piccola', corpo: () => h('div', { class: 'testo' }, h('p', null, 'Non è obbligatorio: il sito funziona allo stesso modo.'), come === 'ios' ? h('ol', null, h('li', null, 'Apri questa pagina in Safari.'), h('li', null, 'Premi Condividi.'), h('li', null, 'Scegli «Aggiungi alla schermata Home».')) : h('ol', null, h('li', null, 'Apri il menu del browser.'), h('li', null, 'Scegli «Installa app» o «Aggiungi a schermata Home».')), come === 'menu' && h('p', null, 'Firefox su computer non installa i siti: usa Chrome o Edge, oppure un segnalibro.')) }) });
+}
+
 export function Impostazioni() {
-  const i = imp(), v = app.stato.leggi('voci'), s = app.stato, miei = s.leggi('suoni').elenco, come = Installa.come(), kofi = link('kofi'), discord = link('discord'), problemi = link('bugs'), idee = link('ideas'), apk = !android && /Android/.test(navigator.userAgent) && link('android');
+  const i = imp(), v = app.stato.leggi('voci'), s = app.stato, miei = s.leggi('suoni').elenco, kofi = link('kofi'), discord = link('discord'), problemi = link('bugs'), idee = link('ideas');
+  // In cima, nell'app Android gli aggiornamenti e nel browser l'app da scaricare: chi l'ha già installata non la cerca più, e sta con il resto
+  const scarica = !android && fonte() && rigaTasto({ icona: 'scarica', nome: 'Scarica l’app', nota: 'Per Android, iPhone e computer', fai: () => vai('impostazioni/scarica') }), inCima = scarica && !installata(), passaAgli = () => vai('impostazioni/aggiornamenti');
   return h('div', { class: 'schermata impostazioni' }, h('header', { class: 'testata' }, h('h1', null, 'Impostazioni')),
     s.guasto && h('div', { chiave: 'guasto', class: 'guaio', role: 'alert' }, icona('attenzione'), h('p', null, spiegaGuasto(s.guasto))),
     h('div', { class: 'colonne' },
+      android && sezione('Aggiornamenti', rigaTasto({ icona: 'aggiorna', nome: agg.nuova ? `È uscita la ${agg.nuova}` : `Versione ${VERSIONE}`, nota: agg.nuova ? `Tu hai la ${VERSIONE}` : 'Guarda se ce n’è una nuova, e che cosa porta', fai: passaAgli })),
+      inCima && sezione('Smash! sul tuo dispositivo', scarica),
       sezione('Aspetto', Temi()),
       sezione('Audio',
         interruttore({ nome: 'Suoni', nota: 'Spenti, le azioni si contano lo stesso', acceso: i.effetti, cambia: (x) => cambiaImp({ effetti: x }) }),
@@ -56,10 +68,8 @@ export function Impostazioni() {
         h('p', { class: 'nota' }, android ? 'Il sito e l’app Android sono due memorie separate: ciò che fai qui non compare nel browser, e viceversa. Per spostare tutto da una parte all’altra salva un backup e ripristinalo di là.' : 'I dati stanno in questo browser. L’app Android, un altro browser o un altro dispositivo hanno la loro memoria e non si aggiornano da soli: per spostare tutto salva un backup e ripristinalo di là. Cancellando i dati del sito dal browser si perdono anche questi.'),
         rigaTasto({ icona: 'cestino', nome: 'Cancella tutto', fai: async () => { if (await conferma({ titolo: 'Cancellare tutto?', testo: `Suoni importati, Soundboard, partite, riepiloghi, contatori e impostazioni tornano com’erano al primo avvio. Non si può annullare: se ti servono ancora, salva prima un backup.${Rete.rete.fase === 'dentro' ? ' Esci anche dalla lobby in corso.' : ''}`, cosa: 'Cancella tutto' })) { app.motore.fermaTutto(); await Rete.scorda(); dimentica(); await app.stato.sostituisci(daCapo()); app.motore.deposito.dimentica(); avviso('Smash! è come nuovo.', { tipo: 'bene' }); } } })),
       sezione('L’app',
-        rigaTasto({ icona: 'aggiorna', nome: agg.inAttesa ? 'Aggiorna adesso' : 'Cerca aggiornamento', nota: agg.inAttesa ? 'La versione nuova è già scaricata' : agg.nuova ? `È uscita la ${agg.nuova}. Tu hai la ${VERSIONE}` : `Versione ${VERSIONE}`, fai: () => (agg.inAttesa ? passa() : void cercaAggiornamento()) }),
-        come === 'subito' && rigaTasto({ icona: 'telefono', nome: 'Installa Smash!', nota: 'Un’icona nella schermata Home, senza passare da uno store', fai: () => void Installa.installa().then((x) => { if (x) avviso('Smash! è installata.', { tipo: 'bene' }); ridisegna(); }) }),
-        (come === 'ios' || come === 'menu') && rigaTasto({ icona: 'telefono', nome: 'Come installare Smash!', fai: () => void apri({ titolo: 'Installare Smash!', classe: 'piccola', corpo: () => h('div', { class: 'testo' }, h('p', null, 'Non è obbligatorio: il sito funziona allo stesso modo.'), come === 'ios' ? h('ol', null, h('li', null, 'Apri questa pagina in Safari.'), h('li', null, 'Premi Condividi.'), h('li', null, 'Scegli «Aggiungi alla schermata Home».')) : h('ol', null, h('li', null, 'Apri il menu del browser.'), h('li', null, 'Scegli «Installa app» o «Aggiungi a schermata Home».')), come === 'menu' && h('p', null, 'Firefox su computer non installa i siti: usa Chrome o Edge, oppure un segnalibro.')) }) }),
-        apk && rigaTasto({ icona: 'scarica', nome: apk.label, nota: 'Un APK da GitHub: stesse funzioni, memoria separata da questa', href: apk.url }),
+        !android && rigaTasto({ icona: 'aggiorna', nome: 'Aggiornamenti', nota: agg.inAttesa ? 'La versione nuova è già scaricata' : agg.nuova ? `È uscita la ${agg.nuova}. Tu hai la ${VERSIONE}` : `Versione ${VERSIONE}`, fai: passaAgli }),
+        RigaInstalla(), !inCima && scarica,
         h('p', { class: 'nota' }, android ? 'Funziona senza rete dal primo avvio.' : agg.prontaSenzaRete ? 'Pronta: funziona anche senza rete.' : agg.errore ? 'Questo browser non permette l’uso senza rete.' : 'Sto preparando l’uso senza rete…'),
         rigaTasto({ icona: 'info', nome: 'Informazioni, novità e scorciatoie', fai: () => vai('impostazioni/informazioni') }), rigaTasto({ icona: 'scudo', nome: 'Privacy', fai: () => vai('impostazioni/privacy') })),
       sezione('Sostieni e partecipa', h('p', { class: 'nota' }, 'Smash! è gratis, intera, senza pubblicità. Se ti diverte puoi offrire un caffè: nessuna funzione dipende da questo.'),
@@ -89,23 +99,12 @@ async function ripristinaBackup() {
   try { await app.stato.sostituisci(b.dati, b.audio); app.motore.deposito.dimentica(); avviso('Backup ripristinato.', { tipo: 'bene' }); } catch (e) { annota('ripristino', e); avviso(e?.name === 'QuotaExceededError' ? 'Non c’è abbastanza spazio per questo backup. I dati di prima sono intatti.' : 'Il ripristino non è riuscito. I dati di prima sono intatti.', { tipo: 'guaio' }); }
 }
 
-// ── Aggiornamenti ──
-export async function cercaAggiornamento() {
-  const togli = avviso('Controllo…', { chiave: 'aggiornamento', resta: true }), r = await cerca(); togli();
-  if (r.esito === 'guaio' || r.esito === 'presto') { avviso(r.testo, { tipo: r.esito === 'guaio' ? 'guaio' : 'info', chiave: 'aggiornamento' }); return; }
-  if (r.esito === 'uguale') { avviso(`Hai l’ultima versione, la ${VERSIONE}.`, { tipo: 'bene', chiave: 'aggiornamento' }); return; }
-  const a = infoAndroid(), release = `https://github.com/MashaUP/Smash/releases/tag/v${r.versione}`; agg.inVista = true; togliAvviso('versione'); // la finestra ha già il suo «Aggiorna»
-  void apri({
-    titolo: `È uscita la ${r.versione}`, classe: 'media', suChiusura: () => { agg.inVista = false; }, corpo: () => h('div', { class: 'testo' }, h('p', null, `Tu hai la ${VERSIONE}.${r.data ? ` Quella nuova è del ${new Date(`${r.data}T12:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.` : ''}`), r.novita.length > 0 && h('ul', null, r.novita.map((n, k) => h('li', { chiave: k }, n))),
-      android ? h('p', null, a?.daPlay ? 'Si aggiorna dal Play Store.' : 'Scarico l’APK dalla pagina del progetto, controllo che sia integro e firmato dallo stesso autore, poi Android ti chiede se installarlo. I tuoi dati restano.') : !agg.inAttesa && h('p', { chiave: 'attesa' }, 'La sto scaricando: quando è pronta compare «Aggiorna». Se è appena uscita, il sito può metterci qualche minuto.')),
-    piede: (chiudi) => [h('button', { class: 'tasto', type: 'button', onclick: () => chiudi() }, 'Più tardi'), android ? (a?.daPlay ? null : [h('a', { chiave: 'pagina', class: 'tasto', href: release, target: '_blank', rel: 'noopener noreferrer' }, 'Pagina della versione'), h('button', { chiave: 'scarica', class: 'tasto pieno', type: 'button', onclick: () => { chiudi(); scaricaApk(r.versione); } }, icona('scarica'), 'Scarica e installa')]) : h('button', { class: 'tasto pieno', type: 'button', disabled: !agg.inAttesa, onclick: () => passa() }, icona('aggiorna'), 'Aggiorna')],
-  });
-}
-
+// ── Report ──
 export async function copiaReport() { const t = await report(); try { await navigator.clipboard.writeText(t); avviso('Report copiato: incollalo nella segnalazione.', { tipo: 'bene' }); } catch { void apri({ titolo: 'Report', classe: 'media', corpo: () => h('textarea', { class: 'report', readonly: true, rows: 14, 'aria-label': 'Report diagnostico', rif: (el) => { el.value = t; el.select(); } }) }); } }
 
 // ── Pagine di testo ──
-const Pagina = (titolo, ...dentro) => h('div', { class: 'schermata stretta' }, h('header', { class: 'testata' }, h('button', { class: 'tondo piano', type: 'button', 'aria-label': 'Torna alle impostazioni', onclick: () => vai('impostazioni') }, icona('sinistra')), h('h1', null, titolo)), h('div', { class: 'prosa' }, dentro));
+export const testataPagina = (titolo) => h('header', { class: 'testata' }, h('button', { class: 'tondo piano', type: 'button', 'aria-label': 'Torna alle impostazioni', onclick: () => vai('impostazioni') }, icona('sinistra')), h('h1', null, titolo));
+const Pagina = (titolo, ...dentro) => h('div', { class: 'schermata stretta' }, testataPagina(titolo), h('div', { class: 'prosa' }, dentro));
 
 export const Privacy = () => Pagina('Privacy',
   h('p', null, h('strong', null, 'Smash! non raccoglie niente.'), ' Non c’è un account, non ci sono pubblicità, statistiche d’uso o tracciamenti. Finché giochi su questo dispositivo nessuno sa che la stai usando, nemmeno chi l’ha scritta. Passa da un server solo la lobby su più telefoni, e solo se la usi.'),
@@ -116,7 +115,7 @@ export const Privacy = () => Pagina('Privacy',
   h('p', null, 'Il server ti conosce con un codice a caso, senza email né password; questo dispositivo lo ricorda per farti rientrare come la stessa persona. Come ogni server, quello di Google vede l’indirizzo IP di chi si collega. Chi ha il codice della lobby vede chi c’è: dallo solo a chi vuoi.'),
   h('p', null, h('strong', null, 'Il voto è anonimo per chi gioca, host compreso: '), 'accanto a te il server scrive solo che hai votato. Se la votazione lascia cambiare idea deve tenere anche la risposta, ma la puoi leggere solo tu e alla chiusura si cancella. Non è un anonimato assoluto: chi gestisce il database su Firebase può vedere i dati mentre arrivano. E in due o tre persone la risposta di ognuno si indovina dai risultati.'),
   h('p', null, 'Una lobby scade dopo una settimana: la cancella dal server la prima persona che ne crea un’altra. L’host la può cancellare subito dal riepilogo. Il riepilogo resta sui dispositivi di chi c’era.'),
-  h('h2', null, 'Quando usa la rete'), h('ul', null, !android && h('li', null, 'Per caricare il sito, la prima volta e quando c’è una versione nuova. Il sito è ospitato da GitHub Pages, che come ogni server vede l’indirizzo IP di chi si collega.'), h('li', null, 'Per leggere due file pubblici su GitHub: il numero dell’ultima versione e i link qui sotto. Al massimo ogni dodici ore, o quando premi «Cerca aggiornamento».'), h('li', null, 'Per la lobby su più telefoni, mentre la usi.'), android && h('li', null, 'Per scaricare l’aggiornamento, solo se lo chiedi.')), h('p', null, 'Ko-fi, Discord e GitHub sono siti di altri: si aprono solo se premi il loro link, e da lì valgono le loro regole.'),
+  h('h2', null, 'Quando usa la rete'), h('ul', null, !android && h('li', null, 'Per caricare il sito, la prima volta e quando c’è una versione nuova. Il sito è ospitato da GitHub Pages, che come ogni server vede l’indirizzo IP di chi si collega.'), h('li', null, `Per leggere due file pubblici su GitHub, il numero dell’ultima versione e i link qui sotto${android ? ', e per chiedergli qual è l’ultima app pubblicata' : ''}. Al massimo ogni dodici ore, o quando apri «Aggiornamenti».`), !android && h('li', null, 'Per chiedere a GitHub qual è l’ultima app Android, solo se apri «Scarica l’app».'), h('li', null, 'Per la lobby su più telefoni, mentre la usi.'), android && h('li', null, 'Per scaricare l’aggiornamento, solo se lo chiedi.')), h('p', null, 'Ko-fi, Discord e GitHub sono siti di altri: si aprono solo se premi il loro link, e da lì valgono le loro regole.'),
   android && [h('h2', null, 'Permessi'), h('ul', null, h('li', null, 'Vibrazione: per farti sentire i pulsanti.'), h('li', null, 'Rete: per i due file qui sopra, per gli aggiornamenti e per la lobby su più telefoni.'), h('li', null, 'Installare app: solo per consegnare ad Android l’aggiornamento che hai chiesto. La conferma la dai sempre tu.')), h('p', null, 'Non chiede microfono, contatti, posizione, foto o accesso ai file: quando importi un audio, l’app vede solo il file che scegli.')]);
 
 let licenze = null;
@@ -125,7 +124,7 @@ function apriLicenze() {
   if (!licenze) fetch('licenze.txt').then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${r.status}`)))).then((t) => { licenze = t; ridisegna(); }, () => { chiudiTutte(); avviso('Non riesco a leggere le licenze: sono anche nel repository, in sito/licenze.txt.', { tipo: 'guaio' }); });
 }
 export const Informazioni = () => Pagina('Informazioni',
-  h('div', { class: 'targa' }, marchio('span'), h('p', null, `Versione ${VERSIONE}${DATA ? `, ${new Date(`${DATA}T12:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}`), h('p', null, 'Due pulsanti. Zero pensieri.')),
+  h('div', { class: 'targa' }, marchio('span'), h('p', null, `Versione ${VERSIONE}${DATA ? `, ${giornoPieno(`${DATA}T12:00`)}` : ''}`), h('p', null, 'Due pulsanti. Zero pensieri.')),
   h('h2', null, 'Novità di questa versione'), h('ul', null, NOVITA.map((n, k) => h('li', { chiave: k }, n))), link('changelog') && h('p', null, h('a', { href: link('changelog').url, target: '_blank', rel: 'noopener noreferrer' }, 'Tutte le versioni')),
   h('h2', null, 'Scorciatoie da tastiera'), h('dl', { class: 'scorciatoie' }, [['S, P', 'Smash e Pass. Tieni premuto per il Mega'], ['1 – 9', 'I pulsanti della Soundboard, o chi tocca nella Lobby'], ['← →', 'Pagine della Soundboard'], ['Esc', 'Ferma i suoni']].map(([k, t]) => h('div', { chiave: k }, h('dt', null, k.split(', ').map((x) => h('kbd', { chiave: x }, x))), h('dd', null, t)))),
   h('h2', null, 'Da dove vengono i suoni'), h('p', null, 'Effetti, basi e Mega sono composti da zero per Smash!. Le voci sono sintetiche, fatte con il modello aperto Kokoro-82M (Apache 2.0) e poi trasformate: non è la voce di nessuno.'),

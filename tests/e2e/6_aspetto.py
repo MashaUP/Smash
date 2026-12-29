@@ -15,7 +15,7 @@ def giro(a, tocco, larga):
     a.vai('gruppo'); guarda('Gruppo'); g.locator('.gioco.smash').click(); i = g.get_by_label('Nome di chi gioca'); i.fill('Massimiliano, Anna, Pierfrancesco, Zoe, Giò'); i.press('Enter'); guarda('A turni, chi gioca'); a.bottone('Inizia').click(); guarda('A turni, voto'); a.premi('smash', 30); a.fermo(700)
     for _ in range(4): a.premi('pass', 30); a.fermo(700)
     guarda('A turni, giro finito'); a.bottone('Concludi').click(); guarda('A turni, riepilogo'); a.bottone('Torna ai giochi').click(); g.locator('.gioco.pass').click(); i = g.get_by_label('Nome di chi gioca'); i.fill('Massimiliano, Anna, Pierfrancesco, Zoe, Giò, Bea, Tommaso, Lia'); i.press('Enter'); a.bottone('Inizia').click(); a.premi('smash', 30).premi('pass', 30); guarda('Lobby'); a.bottone('Altro').click(); guarda('Lobby, menu'); a.finestra().get_by_role('button', name='Correggi le azioni').click(); guarda('Correggi le azioni'); a.bottone('Chiudi').click(); a.bottone('Altro').click(); a.finestra().get_by_role('button', name='Termina la lobby').click(); guarda('Conferma'); a.conferma('Termina'); guarda('Classifica finale')
-    for d in ('impostazioni', 'impostazioni/suoni', 'impostazioni/privacy', 'impostazioni/informazioni'): g.goto(a.base + '#' + d); guarda(d)
+    for d in ('impostazioni', 'impostazioni/suoni', 'impostazioni/privacy', 'impostazioni/informazioni', 'impostazioni/scarica', 'impostazioni/aggiornamenti'): g.goto(a.base + '#' + d); guarda(d)
     return trovati
 
 for _nome, (_w, _h, _t) in MISURE.items():

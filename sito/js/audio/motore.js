@@ -125,8 +125,8 @@ export class Motore {
   inCorso(sezione, chiave) { const r = []; for (const v of this.attive) if (v.sezione === sezione && (chiave === undefined || v.chiave === chiave)) r.push(v); return r; }
   inCoda(sezione) { return this.code[sezione]; }
 
-  /** L'app va in secondo piano o torna: l'audio si ferma e riparte pulito. */
-  async pausa() { this.fermaTutto(); if (this.pronto) await this.c.suspend().catch(() => {}); }
+  /** L'app va in secondo piano o torna: l'audio si ferma e riparte pulito. Si ferma anche un contesto appena creato, che di suo partirebbe un attimo dopo. */
+  async pausa() { this.fermaTutto(); if (this.c && this.c.state !== 'closed') await this.c.suspend().catch(() => {}); }
   async ripresa() { if (this.c && this.c.state !== 'closed') await this.c.resume().catch(() => {}); }
 
   ascolta(f) { this.ascoltatori.add(f); return () => this.ascoltatori.delete(f); }

@@ -6,12 +6,14 @@ import { Stato } from './dati/stato.js';
 import { SUONI } from './nucleo/catalogo.js';
 import * as Scelte from './nucleo/scelte.js';
 import { SchemaFuturo } from './nucleo/schema.js';
-import { agg, avviaServizio, guarda, passa, suCambio as suAggiornamento } from './piattaforma/aggiornamenti.js';
+import { agg, avviaServizio, guarda, passa, segna, suCambio as suAggiornamento } from './piattaforma/aggiornamenti.js';
 import * as Link from './piattaforma/collegamenti.js';
 import { annota } from './piattaforma/diagnosi.js';
 import * as Installa from './piattaforma/installa.js';
 import { android, coloraBarre, esci, fuocoAudio, infoAndroid, installata, scalaCaratteri, suEvento, tipoAudio, tocco } from './piattaforma/piattaforma.js';
+import { fonte } from './piattaforma/scarica.js';
 import { VERSIONE } from './piattaforma/versione.js';
+import { Aggiornamenti, cercaOra } from './ui/aggiornamenti.js';
 import { Avvisi, avviso, sgombera, togliAvviso } from './ui/avvisi.js';
 import { audioTorna, guaioAudio, imp, preparaSuoni } from './ui/azioni.js';
 import { disegna, h, pittore, ridisegna, ridisegnaSubito } from './ui/disegna.js';
@@ -20,11 +22,12 @@ import * as Lobby from './ui/gioco-lobby.js';
 import * as Turni from './ui/gioco-turni.js';
 import { Gruppo, inCorso, pulisciBozze } from './ui/gruppo.js';
 import * as Home from './ui/home.js';
-import { cercaAggiornamento, Impostazioni, Informazioni, Privacy, spiegaGuasto } from './ui/impostazioni.js';
+import { Impostazioni, Informazioni, Privacy, spiegaGuasto } from './ui/impostazioni.js';
 import * as Online from './ui/online.js';
 import { icona, marchio } from './ui/pezzi.js';
 import { Raccolta } from './ui/raccolta.js';
 import { comincia, qui, su, suRotta, vai } from './ui/rotte.js';
+import { Scarica } from './ui/scarica.js';
 import * as Board from './ui/soundboard.js';
 
 const NAV = [['home', 'Home', 'casa'], ['soundboard', 'Soundboard', 'griglia'], ['gruppo', 'Gruppo', 'gruppo'], ['impostazioni', 'Impostazioni', 'ingranaggio']];
@@ -35,7 +38,7 @@ function Schermata() {
   const [a, b, c] = rotta;
   if (a === 'soundboard') return Board.Soundboard();
   if (a === 'gruppo') return b === 'turni' ? Turni.PartitaTurni(c) : b === 'lobby' ? Lobby.LobbyLocale(c) : b === 'online' ? Online.Online(c) : Gruppo();
-  if (a === 'impostazioni') return b === 'suoni' ? Raccolta() : b === 'privacy' ? Privacy() : b === 'informazioni' ? Informazioni() : Impostazioni();
+  if (a === 'impostazioni') return b === 'suoni' ? Raccolta() : b === 'privacy' ? Privacy() : b === 'informazioni' ? Informazioni() : b === 'aggiornamenti' ? Aggiornamenti() : b === 'scarica' && !android ? Scarica() : Impostazioni();
   return Home.Home();
 }
 function App() {
@@ -43,7 +46,7 @@ function App() {
   return [
     h('a', { chiave: 'salta', class: 'salta', href: '#contenuto', onclick: (e) => { e.preventDefault(); document.getElementById('contenuto').focus(); } }, 'Vai al contenuto'),
     h('nav', { chiave: 'nav', class: 'nav', 'aria-label': 'Sezioni' }, marchio(), h('div', { class: 'nav-voci' }, NAV.map(([k, n, i]) => { const attivo = rotta[0] === k, segnale = (k === 'soundboard' && suona && ', sta suonando') || (k === 'gruppo' && giochi && ', c’è un gioco in corso') || (k === 'impostazioni' && agg.nuova && `, è uscita la ${agg.nuova}`); return h('a', { chiave: k, href: `#${k}`, 'aria-current': attivo ? 'page' : null }, icona(attivo ? `${i}-pieno` : i), h('span', null, n), segnale && h('span', { chiave: 'segnale', class: 'segnale' }, h('span', { class: 'letto' }, segnale))); })),
-      h('div', { class: 'nav-piede' }, h('span', null, `Versione ${VERSIONE}`), h('button', { type: 'button', onclick: () => (agg.inAttesa ? passa() : void cercaAggiornamento()) }, agg.inAttesa ? 'Aggiorna adesso' : 'Cerca aggiornamento'), h('div', null, kofi && h('a', { chiave: 'kofi', href: kofi.url, target: '_blank', rel: 'noopener noreferrer' }, icona('caffe'), kofi.label), discord && h('a', { chiave: 'discord', href: discord.url, target: '_blank', rel: 'noopener noreferrer' }, icona('discord'), discord.label)))),
+      h('div', { class: 'nav-piede' }, !android && fonte() && h('a', { chiave: 'scarica', class: 'tasto piccolo', href: '#impostazioni/scarica' }, icona('scarica'), 'Scarica l’app'), h('span', null, `Versione ${VERSIONE}`), h('button', { type: 'button', onclick: () => { if (agg.inAttesa) passa(); else { vai('impostazioni/aggiornamenti'); cercaOra(); } } }, agg.inAttesa ? 'Aggiorna adesso' : 'Cerca aggiornamento'), h('div', null, kofi && h('a', { chiave: 'kofi', href: kofi.url, target: '_blank', rel: 'noopener noreferrer' }, icona('caffe'), kofi.label), discord && h('a', { chiave: 'discord', href: discord.url, target: '_blank', rel: 'noopener noreferrer' }, icona('discord'), discord.label)))),
     h('main', { chiave: 'main', id: 'contenuto', tabIndex: -1, class: `contenuto in-${rotta[0]}` }, h('div', { chiave: rotta.join('/'), class: 'telaio' }, Schermata())),
     !qualcunaAperta() && Avvisi(), ...Finestre(Avvisi),
   ];
@@ -51,6 +54,7 @@ function App() {
 
 // ── Cambio di schermata ──
 suRotta((nuova, prima) => {
+  if (!app.motore) return; // si sta ancora aprendo: dove andare lo chiederà avvia()
   const m = document.getElementById('contenuto'); if (prima && m) scorrimenti.set(prima.join('/'), m.scrollTop);
   Home.tasti.annulla(); Turni.annullaPressioni(); Lobby.annullaPressioni(); Online.annullaPressioni(); Board.esciDaModifica(); app.motore.ferma('prova'); sgombera(); rotta = nuova; if (prima?.[0] === 'gruppo' && nuova.length < 3) pulisciBozze(); if (prima?.[1] === 'online') Online.lascia();
   document.title = nuova[0] === 'home' ? 'Smash!' : `${NAV.find(([k]) => k === nuova[0])[1]} – Smash!`; try { localStorage.setItem('smash-dove', JSON.stringify({ dove: nuova.join('/'), quando: Date.now() })); } catch { /* si ripartirà dalla Home */ }
@@ -67,7 +71,7 @@ function applica() {
 // ── Tastiera ──
 const scrive = (e) => e.ctrlKey || e.metaKey || e.altKey || qualcunaAperta() || e.target.closest?.('input:not([type=radio],[type=checkbox],[type=range]), textarea, select, [contenteditable]');
 addEventListener('keydown', (e) => {
-  if (scrive(e)) return; if (e.key === 'Escape') { app.motore.fermaTutto(); return; }
+  if (!app.motore || scrive(e)) return; if (e.key === 'Escape') { app.motore.fermaTutto(); return; }
   const t = rotta[0] === 'home' ? Home.tasti.tasto(e, true) : rotta[0] === 'soundboard' ? Board.tasto(e) : rotta[1] === 'turni' ? Turni.tastiera(e, true) : rotta[1] === 'lobby' ? Lobby.tastiera(e, true) : rotta[1] === 'online' ? Online.tastiera(e, true) : false; if (t) e.preventDefault();
 });
 addEventListener('keyup', (e) => { if (rotta[0] === 'home') Home.tasti.tasto(e, false); else if (rotta[1] === 'turni') Turni.tastiera(e, false); else if (rotta[1] === 'lobby') Lobby.tastiera(e, false); else if (rotta[1] === 'online') Online.tastiera(e, false); });
@@ -85,12 +89,15 @@ addEventListener('pagehide', () => void app.stato?.svuota());
 for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, () => app.motore?.sblocca(), { capture: true, passive: true });
 
 // ── Il telefono parla (solo app Android) ──
+// Può farlo anche mentre l'app si sta ancora aprendo, quando dati e audio non ci sono: basta uscire subito, o ricevere una telefonata in quell'istante. Allora si ricorda solo se si è davanti.
+let daParte = false; const davanti = () => !daParte && document.visibilityState !== 'hidden';
 suEvento('indietro', () => { if (chiudiUltima()) return; if (rotta[0] === 'soundboard' && Board.inModifica()) { Board.esciDaModifica(); ridisegna(); return; } if (!su()) esci(); });
 suEvento('carattere', ({ scala }) => scalaCaratteri(scala)); if (android) scalaCaratteri(infoAndroid().carattere);
-suEvento('pausa', () => { lascia(); void app.stato.svuota(); void app.motore.pausa(); });
-suEvento('ripresa', () => { void app.motore.ripresa(); void guarda(); });
-suEvento('fuoco', ({ tipo }) => { app.motore.fermaTutto(); if (tipo === 'negato') avviso('L’audio è occupato: forse c’è una chiamata in corso.', { tipo: 'guaio', chiave: 'audio' }); });
+suEvento('pausa', () => { daParte = true; lascia(); void app.stato?.svuota(); void app.motore?.pausa(); });
+suEvento('ripresa', () => { daParte = false; void app.motore?.ripresa(); void guarda(); });
+suEvento('fuoco', ({ tipo }) => { app.motore?.fermaTutto(); if (tipo === 'negato') avviso('L’audio è occupato: forse c’è una chiamata in corso.', { tipo: 'guaio', chiave: 'audio' }); });
 suEvento('aggiornamento', ({ fase, percento, perche }) => {
+  segna({ fase, percento, perche }); if (rotta[1] === 'aggiornamenti') return; // la pagina lo racconta già
   if (fase === 'scarico') avviso(`Scarico l’aggiornamento… ${percento}%`, { chiave: 'apk', resta: true }); else if (fase === 'controllo') avviso('Controllo il file…', { chiave: 'apk', resta: true }); else togliAvviso('apk');
   if (fase === 'guaio') avviso(perche, { tipo: 'guaio', chiave: 'apk-guaio' });
 });
@@ -105,7 +112,7 @@ async function avvia() {
   try { await app.stato.carica(); } catch (e) { annota('lettura', e); guasto = e instanceof SchemaFuturo ? 'futuro' : 'memoria'; app.stato = new Stato(); app.stato.guasto = guasto; }
   app.motore = new Motore({ leggiMio: async (id) => { const s = app.stato.leggi('suoni').elenco.find((x) => x.id === id), dati = s && (await app.stato.audio(id)); return dati ? { dati, guadagno: s.guadagno } : null; }, suFuoco: fuocoAudio, suGuaio: guaioAudio }).apri();
   if (app.motore.muto) avviso('Questo browser non sa riprodurre suoni: prova con uno più recente.', { tipo: 'guaio', resta: true });
-  if (android) void app.motore.ripresa();
+  if (android) void (davanti() ? app.motore.ripresa() : app.motore.pausa());
   Link.dallaMemoria(); applica(); rotta = comincia();
   if (!location.hash && installata()) { try { const d = JSON.parse(localStorage.getItem('smash-dove')); if (d && Date.now() - d.quando < 30 * 60e3 && d.dove !== 'home') { vai(d.dove, { sostituisci: true }); rotta = qui(); } } catch { /* si parte dalla Home */ } }
   const radice = document.getElementById('app'); radice.replaceChildren(); pittore(() => disegna(radice, App())); ridisegnaSubito(); document.documentElement.dataset.pronta = 'si';
@@ -114,7 +121,8 @@ async function avvia() {
   app.motore.ascolta(() => { if (app.motore.pronto) audioTorna(); ridisegna(); });
   if (app.stato.guasto) avviso(spiegaGuasto(app.stato.guasto), { tipo: 'guaio', chiave: 'guasto', resta: true });
   suAggiornamento(() => {
-    if (agg.inAttesa) { if (!agg.inVista) avviso('È pronta una versione nuova di Smash!.', { chiave: 'versione', resta: true, azione: { nome: 'Aggiorna', fai: passa } }); }
+    if (rotta[1] === 'aggiornamenti') togliAvviso('versione'); // la pagina lo dice già, e meglio
+    else if (agg.inAttesa) avviso('È pronta una versione nuova di Smash!.', { chiave: 'versione', resta: true, azione: { nome: 'Aggiorna', fai: passa } });
     else if (agg.altrove) avviso('Smash! si è aggiornata in un’altra scheda.', { chiave: 'versione', resta: true, azione: { nome: 'Ricarica', fai: () => location.reload() } });
     ridisegna(); // che adesso funziona anche senza rete lo dicono le Impostazioni: nella Home un messaggio coprirebbe i contatori proprio al primo tocco
   });
