@@ -12,12 +12,12 @@ export const tutti = (d = SITO) => readdirSync(d).sort().flatMap((n) => { const 
 const FUORI = [/^sw\.js$/, /^icone\/(schermata-|anteprima)/, /(^|\/)\./];
 const tra = (testo, da, a, dentro) => { const i = testo.indexOf(da), j = testo.indexOf(a); if (i < 0 || j < i) throw new Error(`Mancano i segni «${da}»`); return testo.slice(0, i + da.length) + dentro + testo.slice(j); };
 
-/** I link e il server scritti dentro l'app sono una riserva: di norma l'app legge links.json da GitHub. Se cambia solo links.json, ciò che è pubblicato va bene com'è: la riserva si aggiorna con la versione dopo, perché due contenuti diversi non possono avere lo stesso numero. */
+/** I link scritti dentro l'app sono una riserva: di norma l'app legge links.json da GitHub. Se cambia solo links.json, ciò che è pubblicato va bene com'è: la riserva si aggiorna con la versione dopo, perché due contenuti diversi non possono avere lo stesso numero. */
 const RISERVA = /export const COLLEGAMENTI = [\s\S]*$/;
 /** Il contenuto giusto di ogni file generato. @param {boolean} [comE] con la riserva che c'è già, invece di quella nuova */
 export function generati(comE = false) {
   const v = json('version.json'), l = json('links.json'), r = new Map(), s = (x) => JSON.stringify(x, null, 2).replace(/"(\w+)":/g, '$1:').replace(/"((?:[^"\\]|\\.)*)"/g, (_, t) => `'${JSON.parse(`"${t}"`).replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`);
-  r.set('js/piattaforma/versione.js', `// Scritto da «npm run prepara» a partire da version.json e links.json: non modificarlo a mano.\nexport const VERSIONE = '${v.version}';\nexport const DATA = '${v.date}';\nexport const NOVITA = ${s(v.notes)};\nexport const COLLEGAMENTI = ${s(l.links)};\nexport const ONLINE = ${s(l.online)};\n`);
+  r.set('js/piattaforma/versione.js', `// Scritto da «npm run prepara» a partire da version.json e links.json: non modificarlo a mano.\nexport const VERSIONE = '${v.version}';\nexport const DATA = '${v.date}';\nexport const NOVITA = ${s(v.notes)};\nexport const COLLEGAMENTI = ${s(l.links)};\n`);
   if (comE) { const f = 'js/piattaforma/versione.js', quella = RISERVA.exec(readFileSync(join(SITO, f), 'utf8')); if (quella) r.set(f, r.get(f).replace(RISERVA, () => quella[0])); }
   r.set('../firebase/database.rules.json', `${JSON.stringify(regole(), null, 2)}\n`);
   const file = tutti(), leggi = (f) => (r.has(f) ? Buffer.from(r.get(f)) : readFileSync(join(SITO, f)));

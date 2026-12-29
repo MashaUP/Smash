@@ -96,7 +96,7 @@ def _(a):
 def _(server):
     aperti, IN_CIMA = [], '[...document.querySelectorAll("dialog[open]")].at(-1)'
     with Finto(server.cartella) as s:
-        def telefono(dove): d = apri_browser(); aperti.append(d); d.get(s.casa + '/prova'); return App(d, s.base).apri(dove)
+        def telefono(dove): d = apri_browser(); aperti.append(d); return App(d, s.base).apri(dove)
         def c_e(a, css, s=15): finche(lambda: a.js('return !!document.querySelector(arguments[0])', css), css, s)
         def scheda(a, nome): a.js('[...document.querySelectorAll(".scheda-tasto")].find((x) => x.textContent.includes(arguments[0])).click()', nome); a.fermo(150)
         def emoji(a, x): a.js('document.querySelector(".campo-emoji").focus(); document.execCommand("insertText", false, arguments[0]);', x); a.uno('.campo-emoji').send_keys(Keys.ENTER)

@@ -34,26 +34,33 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 | `unita` | Regole di voci, pressione, Soundboard, turni, lobby, conteggi, dati, migrazioni, contrasto dei colori; classifiche, premi, votazioni, emoji, QR, accesso anonimo; **le regole del server, con un attacco per ogni condizione che da sola ferma qualcosa**; i lavori di GitHub; la prova sul telefono, con un telefono finto |
 | `android` | File serviti dall'APK, ponte, scaricamento, impronta, firma, versione, installazione |
 
-## Ultimo giro completo: 1.1.0, 29 dicembre 2026
+## Ultimo giro completo: 1.1.1, 29 dicembre 2026
 
 | Prova | Dove | Esito |
 | --- | --- | --- |
 | Unità | Node 22 | 225 su 225 |
-| App intera (`1` – `9`) | Chrome 159 senza finestra, su Linux; telefoni e tablet simulati, server finto | 193 su 193, in un giro solo |
-| Schermo lento | Le stesse, con ogni ridisegno in ritardo: 80 millesimi per i gruppi `1` – `8`, 200 per la lobby (senza i formati dello schermo e la serata lunga) | 145 su 145 e 39 su 39 |
+| App intera (`1` – `9`) | Chrome 159 senza finestra, su Linux; telefoni e tablet simulati, server finto | 193 su 193, in due metà insieme |
+| Schermo lento (1.1.0) | Le stesse, con ogni ridisegno in ritardo: 80 millesimi per i gruppi `1` – `8`, 200 per la lobby (senza i formati dello schermo e la serata lunga) | 145 su 145 e 39 su 39 |
+| Aggiornamento dal sito in linea | Dai file della 1.1.0 su `main` a questi, in Chrome | Si propone, si applica, i conti restano, va anche senza rete |
 | Funzioni essenziali, con una serata nella lobby | WebKitGTK 2.52, il motore di Safari su Linux | 11 su 11 |
-| Regole del server | Motore delle prove: tolta una condizione alla volta, contate quelle la cui mancanza cambia qualcosa per un milione di scritture d'attacco | Una prova se ne accorge 347 volte su 347 |
-| Lobby piena | 30 persone, 56 azioni al secondo, un telefono con il processore rallentato 4 volte | Tutte contate; dal tocco al suono 14 ms di solito, 46 nel caso peggiore; la trentunesima resta fuori |
-| Emoji | Le 5225 dell'elenco ufficiale Unicode 17 | Tutte riconosciute, e accettate dalle regole |
+| Regole del server (1.1.0) | Motore delle prove: tolta una condizione alla volta, contate quelle la cui mancanza cambia qualcosa per un milione di scritture d'attacco | Una prova se ne accorge 347 volte su 347 |
+| Regole del server (1.1.1) | Lo stesso per le tre condizioni nuove; poi 1,7 milioni di scritture d'attacco, con testi vuoti e percorsi al posto dei nomi | 3 su 3; non passa più nessun nome falso |
+| Regole del server (1.1.1) | Le stesse 41 prove, giudicate da un motore scritto da altri (targaryen) | 41 su 41. Non sostituisce Google: il difetto della 1.1.0 non l'avrebbe visto |
+| Lobby piena (1.1.0) | 30 persone, 56 azioni al secondo, un telefono con il processore rallentato 4 volte | Tutte contate; dal tocco al suono 14 ms di solito, 46 nel caso peggiore; la trentunesima resta fuori |
+| Emoji (1.1.0) | Le 5225 dell'elenco ufficiale Unicode 17 | Tutte riconosciute, e accettate dalle regole |
 | Codice Android | Java 21 con un Android finto | 26 su 26 |
 
 **Fatte con la 1.0.0 e non ripetute:** Firefox 162 (10 su 10), Chromium 113, Chromium 83, l'APK costruito e riletto, 6000 pressioni di fila, il riconoscitore vocale sulle voci.
 
 **Il server vero di Firebase:** la chiave è riconosciuta da Google e l'app lo chiama all'indirizzo giusto. Una lobby lì sopra non è mai stata aperta.
 
-**Non provato:** le regole sul motore di Google (il lavoro Regole non è ancora arrivato in fondo), telefoni veri, tastiere emoji vere, iPhone; la lobby su più telefoni con Firefox, Edge e Safari, e dall'app Android; Brave, Samsung Internet; il lavoro Release di GitHub; i suoni ascoltati da una persona.
+**Non provato:** le regole della 1.1.1 sul motore di Google (con la 1.1.0: 40 prove su 41), telefoni veri, tastiere emoji vere, iPhone; la lobby su più telefoni con Firefox, Edge e Safari, e dall'app Android; Brave, Samsung Internet; i suoni ascoltati da una persona.
 
 ## Sui server di GitHub
+
+**29 dicembre 2026, secondo giro della 1.1.0.** App Android e CI riusciti, con tutte le prove nel browser (21 minuti e mezzo): il sito è in linea.
+
+**Regole: 40 su 41**, la prima volta che le ha lette il motore di Google. La prova caduta aveva ragione: nelle votazioni dove si può cambiare idea passava una risposta vuota. Per Google cercare un nome vuoto vuol dire «questo punto», che esiste sempre; il motore delle prove lo dava per sbagliato. Nella 1.1.1 si comporta come quello vero, e rifacendo gli attacchi sono usciti altri due punti con lo stesso difetto (il ruolo di host e l'ultima risposta), corretti anche loro.
 
 **29 dicembre 2026, primo giro della 1.1.0.**
 
@@ -70,7 +77,7 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 
 Cercando altre prove troppo svelte sono usciti due difetti veri dell'app, corretti: due tocchi ravvicinati che facevano due volte la stessa cosa, o di cui uno si perdeva.
 
-Le correzioni devono ancora girare su GitHub: partono al prossimo push. Altri browser si lancia a mano.
+Altri browser si lancia a mano.
 
 **28 dicembre 2026, sui file della 1.0.0.**
 
@@ -82,6 +89,7 @@ Le correzioni devono ancora girare su GitHub: partono al prossimo push. Altri br
 | App Android | Emulatore con Android 11 | Riuscito: l'app dice che cosa aggiornare |
 | App Android | Emulatore con Android 14 | 10 prove su 11 |
 | App Android | Emulatore con Android 15 | 11 su 11 la prima volta, 10 su 11 la seconda |
+| Release | La release v1.0.0 | Riuscito in 1 minuto e 15 secondi: APK e impronta allegati |
 
 Le due mancate erano difetti della prova, non dell'app. Si leggono nel registro:
 

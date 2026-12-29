@@ -5,6 +5,7 @@ Un solo codice per sito, PWA e app Android: la cartella `sito/`. Moduli JavaScri
 ```
 sito/                     il sito, pronto da pubblicare; l'app Android contiene gli stessi file
   index.html  sw.js       una pagina e il service worker
+  js/config.js            il progetto Firebase della lobby su più telefoni
   js/nucleo/              regole pure: niente schermo, niente memoria, niente orologio
   js/audio/               motore audio, suoni pronti, importazione, onda disegnata
   js/dati/                archivio (IndexedDB), stato, suoni importati
@@ -101,7 +102,7 @@ stanze/g20815/AB2C3D/        giorno di nascita / codice
 
 **Il riepilogo** lo calcola ogni telefono dagli stessi dati, alla fine, e resta lì. I premi (`nucleo/premi.js`) guardano il **suono** dei pulsanti e non il nome: rinominare «Bruh» rinomina il premio, cambiargli suono lo toglie.
 
-**Provarla sul proprio computer, senza Firebase:** `node tests/finto/server.mjs --porta 8090`, poi `http://localhost:8090/prova`. Il server finto parla la stessa lingua di quello vero e applica le stesse regole. Un'altra persona è un'altra finestra, anonima o di un altro browser.
+**Provarla sul proprio computer, senza Firebase:** `node tests/finto/server.mjs --porta 8090`, poi `http://localhost:8090/Smash/#gruppo`. Il server finto parla la stessa lingua di quello vero e applica le stesse regole. Un'altra persona è un'altra finestra, anonima o di un altro browser.
 
 | Strada | Perché no, o perché sì |
 | --- | --- |

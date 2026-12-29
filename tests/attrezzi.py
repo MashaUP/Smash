@@ -47,10 +47,9 @@ ORA = {'.sv': 'timestamp'}
 def piu(n=1): return {'.sv': {'increment': n}}
 
 class Finto:
-    """Il Firebase finto di tests/finto/server.mjs: serve il sito, fa entrare le persone e tiene i dati con le regole vere. `via` è la lobby di cui si parla."""
+    """Il Firebase finto di tests/finto/server.mjs: serve il sito già collegato a sé, fa entrare le persone e tiene i dati con le regole vere. `via` è la lobby di cui si parla."""
     def __init__(self, cartella=None):
         self.srv = subprocess.Popen(['node', os.path.join(RADICE, 'tests/finto/server.mjs'), *(['--cartella', cartella] if cartella else [])], stdout=subprocess.PIPE, text=True); self.base = self.srv.stdout.readline().strip(); self.casa = self.base.replace('/Smash/', ''); self.codice = self.via = None
-        self.links = json.load(open(os.path.join(RADICE, 'links.json'), encoding='utf8')); self.links['online'] = {'apiKey': 'chiave-di-prova-' + 'x' * 16, 'databaseURL': f'{self.casa}?ns=smash'}
     def __enter__(self): return self
     def __exit__(self, *_): self.srv.terminate(); self.srv.wait()
     def chiedi(self, via, corpo=None, metodo='POST'):

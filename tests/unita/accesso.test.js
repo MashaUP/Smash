@@ -1,4 +1,4 @@
-// L'ingresso nel server: l'identità anonima, l'indirizzo che si può mettere in links.json, il QR dell'invito.
+// L'ingresso nel server: l'identità anonima, l'indirizzo del server, il QR dell'invito.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { afterEach, test } from 'node:test';
@@ -25,7 +25,7 @@ test('ogni guasto ha il suo perché, e un errore di rete non crea persone nuove'
   google(nuovo('anna')); await identita(CONF); const altra = await riaperta('senzarete'); google(new TypeError('Failed to fetch')); await assert.rejects(altra.identita(CONF), (e) => e.perche === 'rete'); assert.equal(chieste.length, 1, 'senza rete non chiede una persona nuova'); assert.ok([...memoria.values()].join().includes('r-anna'), 'e non butta quella di prima');
 });
 test('per la libreria di Firebase: dà il permesso, e lo rinnova quando glielo chiede', async () => { google(nuovo('anna'), rinnovato('anna')); const f = perFirebase(CONF), t = await f.getToken(false); assert.ok(t.accessToken.length > 20); await f.getToken(true); assert.equal(chieste.length, 2); assert.equal(f.getUid(), 'anna'); });
-test('links.json: si accetta solo un database Firebase vero, in https; il resto vale come «non acceso»', () => {
+test('indirizzo del server: si accetta solo un database Firebase vero, in https; il resto vale come «non acceso»', () => {
   assert.deepEqual(validaServer(CONF), { ...CONF, casa: false }); assert.equal(validaServer({ ...CONF, databaseURL: `${CONF.databaseURL}/` }).databaseURL, CONF.databaseURL);
   for (const x of [null, {}, { apiKey: '', databaseURL: '' }, { ...CONF, apiKey: 'corta' }, { ...CONF, apiKey: `${CONF.apiKey}&x=1` }, ...['http://smash.europe-west1.firebasedatabase.app', 'https://firebasedatabase.app.example.com', 'https://x.europe-west1.firebasedatabase.app.evil.com', 'https://x.europe-west1.firebasedatabase.app/stanze', 'javascript:alert(1)', 'http://localhost:9000?ns=x', 'https://user@x.europe-west1.firebasedatabase.app'].map((databaseURL) => ({ ...CONF, databaseURL }))]) assert.equal(validaServer(x), null, JSON.stringify(x));
 });

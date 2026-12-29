@@ -2,7 +2,7 @@
 // Parla il protocollo che usa la libreria ufficiale (letto dal suo codice, @firebase/database 1.1): se l'app si collega qui, usa la stessa strada che userebbe con il server vero.
 // Non è Firebase: che le regole valgano anche là lo dice l'emulatore ufficiale, su GitHub (.github/workflows/regole.yml).
 //
-// Uso: node tests/finto/server.mjs [--porta 8080] [--cartella sito]      poi apri /prova: l'app parte sapendo che il suo server è questo. Un'altra persona è un'altra finestra, anonima o di un altro browser
+// Uso: node tests/finto/server.mjs [--porta 8080] [--cartella sito]      poi apri l'indirizzo che scrive: l'app sa già che il suo server è questo. Un'altra persona è un'altra finestra, anonima o di un altro browser
 // Le prove, invece, gli fanno succedere guai con POST /__prova { cosa: … }
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -108,14 +108,18 @@ export class Finto {
   }
 }
 
-/** Scrive nella memoria della pagina il links.json che indica questo server, come se l'app l'avesse appena letto, e poi la apre. */
-const apri = (casa) => `<!doctype html><meta charset="utf-8"><script>localStorage.setItem('smash-link', ${JSON.stringify(JSON.stringify({ quando: 4e12, dati: { schemaVersion: 1, links: {}, online: { apiKey: 'chiave-di-prova-xxxxxxxxxxxxxxxx', databaseURL: `${casa}?ns=smash` } } }))}); location.replace('/Smash/#gruppo');</script>`;
+/** Il sito, ma con un altro server scritto in config.js. Cambia anche il service worker, che di ogni file conosce l'impronta. */
+function collegato(conf, cartella) {
+  const via = 'js/config.js', testo = `export const firebaseConfig = ${JSON.stringify(conf)};\n`, corta = (x, n) => createHash('sha256').update(x).digest('hex').slice(0, n), sw = readFileSync(resolve(cartella, 'sw.js'), 'utf8').replace(new RegExp(`'${via}': '\\w+'`), `'${via}': '${corta(testo, 16)}'`);
+  return new Map([[via, testo], ['sw.js', sw.replace(/IMPRONTA = '\w+'/, `IMPRONTA = '${corta(sw, 8)}'`)]]);
+}
 
 /** @returns {Promise<{ server: import('node:http').Server, finto: Finto }>} */
-export async function avvia({ porta = 0, cartella, regole = JSON.parse(readFileSync(resolve(RADICE, 'firebase/database.rules.json'), 'utf8')) } = {}) {
-  const finto = new Finto(regole), server = await servi({ porta, ...(cartella ? { cartella } : {}) }), [sito] = server.listeners('request'); server.removeAllListeners('request');
+export async function avvia({ porta = 0, cartella = resolve(RADICE, 'sito'), regole = JSON.parse(readFileSync(resolve(RADICE, 'firebase/database.rules.json'), 'utf8')) } = {}) {
+  const finto = new Finto(regole), server = await servi({ porta, cartella }), [sito] = server.listeners('request'); server.removeAllListeners('request');
+  const acceso = collegato({ apiKey: 'chiave-di-prova-xxxxxxxxxxxxxxxx', databaseURL: `http://localhost:${server.address().port}?ns=smash` }, cartella), spento = collegato({ apiKey: '', databaseURL: '' }, cartella);
   server.on('request', (q, r) => {
-    const u = new URL(q.url, 'http://x'); if (u.pathname === '/prova') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(apri(`http://${q.headers.host}`)); return; }
+    const u = new URL(q.url, 'http://x'), suo = (finto.scollegato ? spento : acceso).get(u.pathname.replace('/Smash/', '')); if (suo) { r.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }).end(suo); return; }
     const mio = /^\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(u.pathname) ? 'accesso' : u.pathname === '/__prova' ? 'prova' : u.pathname.endsWith('.json') && !u.pathname.startsWith('/Smash/') ? 'rest' : null; if (!mio) { sito(q, r); return; }
     let t = ''; q.setEncoding('utf8').on('data', (x) => { t += x; }).on('end', () => { let e; try { e = mio === 'accesso' ? finto.accesso(u.pathname, t) : mio === 'prova' ? [200, finto.prova(JSON.parse(t))] : finto.rest(q.method, u, t, q.headers.authorization === 'Bearer owner'); } catch (x) { e = [400, { error: String(x.message) }]; } r.writeHead(e[0], { 'content-type': 'application/json' }).end(JSON.stringify(e[1])); });
   });
@@ -126,4 +130,4 @@ export async function avvia({ porta = 0, cartella, regole = JSON.parse(readFileS
   return { server, finto };
 }
 
-if (process.argv[1]?.endsWith('server.mjs')) { const opzione = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; }, { server } = await avvia({ porta: Number(opzione('porta') ?? 0), cartella: opzione('cartella') && resolve(opzione('cartella')) }); const casa = `http://localhost:${server.address().port}`; console.log(`${casa}/Smash/`); console.log(`Per provare la lobby a mano: ${casa}/prova`); }
+if (process.argv[1]?.endsWith('server.mjs')) { const opzione = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; }, { server } = await avvia({ porta: Number(opzione('porta') ?? 0), ...(opzione('cartella') ? { cartella: resolve(opzione('cartella')) } : {}) }), casa = `http://localhost:${server.address().port}/Smash/`; console.log(casa); console.log(`Per provare la lobby a mano: ${casa}#gruppo`); }

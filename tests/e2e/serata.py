@@ -8,7 +8,6 @@ ANDROID = dict(viewport={'width': 412, 'height': 915}, has_touch=True, is_mobile
 IPHONE = dict(viewport={'width': 393, 'height': 852}, has_touch=True, is_mobile=True, device_scale_factor=2, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1')
 TABLET = dict(viewport={'width': 820, 'height': 1180}, has_touch=True, is_mobile=True, device_scale_factor=1)
 _browser = {}
-VERSIONE = open(os.path.join(RADICE, 'sito/js/piattaforma/versione.js'), encoding='utf8').read()
 
 
 class Serata(Finto):
@@ -27,9 +26,7 @@ class Serata(Finto):
     # ── I telefoni ──
     def telefono(self, contesto=TELEFONO, dove='', apri=True, **o):
         c = self.b.new_context(**{'locale': 'it-IT', 'timezone_id': 'Europe/Rome', 'service_workers': 'block', 'accept_downloads': True, **contesto, **o}); self.contesti.append(c); c.set_default_timeout(12000); c.add_init_script(ORECCHIO)
-        c.route('https://raw.githubusercontent.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(self.links)) if 'links.json' in r.request.url else r.fulfill(status=404))
-        # Il server finto prende il posto di quello vero anche tra i valori di riserva scritti dentro l'app: chi apre un link per la prima volta parte da lì
-        c.route('**/js/piattaforma/versione.js', lambda r: r.fulfill(content_type='text/javascript', body=re.sub(r'export const ONLINE = [\s\S]*$', lambda _: f"export const ONLINE = {json.dumps(self.links['online'])};\n", VERSIONE))); a = App(c, self.base, self.errori); a.tmp = self.tmp
+        c.route('https://raw.githubusercontent.com/**', lambda r: r.fulfill(status=404)); a = App(c, self.base, self.errori); a.tmp = self.tmp
         if apri: a.apri(dove)
         return a
     def crea(self, nome='Marta', contesto=COMPUTER, sveglia=True, **o):

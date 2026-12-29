@@ -11,7 +11,7 @@
 
 ## Accendere la lobby su più telefoni
 
-Il server è il progetto Firebase `smash-755fc`, con il database in Belgio, e i suoi due valori sono già in `links.json`. **Perché le lobby si aprano servono ancora i punti 3 e 4**, una volta sola. Se ne manca uno, premendo «Crea» l'app dice quale. Tutto il resto di Smash! funziona comunque.
+Funziona come in GameNight Show: un progetto Firebase, e i suoi valori in un file di configurazione del sito. Il progetto c'è, con il database in Belgio, ed è scritto in `sito/js/config.js`. **Perché le lobby si aprano servono ancora i punti 3 e 4**, una volta sola. Se ne manca uno, premendo «Crea» l'app dice quale. Tutto il resto di Smash! funziona comunque.
 
 Gli altri punti servono a chi vuole un server suo: una decina di minuti, un account Google. Il piano gratuito basta e non chiede carte di credito.
 
@@ -20,16 +20,10 @@ Gli altri punti servono a chi vuole un server suo: una decina di minuti, un acco
 3. **Regole.** Nella stessa pagina, scheda **Rules**: cancella tutto, incolla il contenuto di [`firebase/database.rules.json`](../firebase/database.rules.json), Publish.
 4. **Ingressi anonimi.** Security › Authentication › Get started › Sign-in method › **Anonymous** › Enable › Save.
 5. **I due valori.** Ingranaggio › Project settings › General › Your apps › icona `</>` (Web): dai un nome, senza Hosting. In «Config» trovi `apiKey` e `databaseURL`.
-6. **Nel repository.** Scrivili in `links.json`, alla voce `online`, alza `revision` e carica quel file su `main`. Basta questo: niente versione nuova, niente altri comandi.
+6. **Nel repository.** Scrivili in `sito/js/config.js`. È un file del sito, quindi è una versione nuova: [Ogni volta](#ogni-volta). Se uno dei due valori non va, `npm run check` si ferma e dice perché; vuoti tutti e due, la lobby resta spenta.
+7. **Prova** con due telefoni: ricarica la pagina, Gruppo › Crea una lobby, l'altro inquadra il QR.
 
-   ```json
-   "online": { "apiKey": "AIza…", "databaseURL": "https://….europe-west1.firebasedatabase.app" }
-   ```
-
-   Se uno dei due valori non va, il lavoro CI diventa rosso e dice perché. Per saperlo prima: `npm run check`.
-7. **Prova** con due telefoni: ricarica la pagina, Gruppo › Crea una lobby, l'altro inquadra il QR. GitHub può impiegare qualche minuto a mostrare il file nuovo.
-
-La chiave non è un segreto e può stare in un repository pubblico ([perché](../SECURITY.md#lidentità-anonima-e-la-chiave)). Se GitHub o Google mandano un avviso per una chiave visibile, è lei. Per sicurezza in più, su [Google Cloud](https://console.cloud.google.com/apis/credentials) apri «Browser key» › Application restrictions › Websites, e aggiungi `https://mashaup.github.io/*` e `https://localhost/*`: il secondo serve all'app Android.
+La chiave non è un segreto e può stare in un repository pubblico ([perché](../SECURITY.md#lidentità-anonima-e-la-chiave)). Se GitHub avvisa di aver trovato una «Google API Key», è lei ed è normale: scheda Security and quality › Secret scanning › apri l'avviso › **Close as** › Won't fix › Close alert. Per sicurezza in più, su [Google Cloud](https://console.cloud.google.com/apis/credentials) apri «Browser key» › Application restrictions › Websites, e aggiungi `https://mashaup.github.io/*` e `https://localhost/*`: il secondo serve all'app Android.
 
 **Quando cambiano le regole** (lo dice il CHANGELOG) vanno ripubblicate: punto 3, da capo. Prima guarda che in Actions il lavoro **Regole** sia verde: le prova sull'emulatore ufficiale di Google.
 
@@ -61,7 +55,7 @@ Carica prima i file e pubblica la release subito dopo: tra i due momenti l'app A
 
 ## Che cosa si cambia senza una versione nuova
 
-`links.json`: indirizzi di Ko-fi, Discord, GitHub e delle segnalazioni, e il server della lobby su più telefoni (`online`: vuoto la spegne). Alza `revision` e carica solo quel file. Le app lo rileggono al massimo ogni 12 ore. `"enabled": false` nasconde un link. Dentro l'app ci sono valori di riserva, per quando GitHub non risponde: si aggiornano con la versione seguente, lanciando `npm run prepara`.
+`links.json`: indirizzi di Ko-fi, Discord, GitHub e delle segnalazioni. Alza `revision` e carica solo quel file. Le app lo rileggono al massimo ogni 12 ore. `"enabled": false` nasconde un link. Dentro l'app ci sono valori di riserva, per quando GitHub non risponde: si aggiornano con la versione seguente, lanciando `npm run prepara`.
 
 Tutto il resto dentro `sito/` è una versione nuova: mai due contenuti diversi con lo stesso numero.
 

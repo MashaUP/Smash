@@ -2,6 +2,20 @@
 
 Le versioni seguono la forma `x.y.z`: il primo numero cambia quando qualcosa smette di essere compatibile, il secondo quando arriva una funzione, il terzo per le correzioni. Per ogni versione c'è scritto se i dati salvati cambiano forma.
 
+## 1.1.1 — 29 dicembre 2026
+
+**1.1.1** perché corregge, senza funzioni nuove. La 1.1.0 è stata solo sul sito, per poche ore: chi arriva dalla 1.0.0 trova qui sotto tutte le novità.
+
+**Corretto**
+- **Regole del server: tre punti accettavano un testo vuoto, o un percorso, dove serviva un nome.** Una persona poteva scrivere sulla propria scheda una risposta che non esiste (e non votare più), o segnare una falsa «ultima risposta»; l'host poteva passare il ruolo a nessuno e lasciare la lobby senza guida. I voti degli altri e i conti non erano a rischio. *Causa:* per Google cercare un nome vuoto vuol dire «questo punto», che esiste sempre; il motore delle prove lo dava per sbagliato. L'ha scoperto l'emulatore ufficiale. *Correzione:* quei valori devono avere la forma di un nome, e il motore delle prove si comporta come quello di Google
+
+**Cambia**
+- I due valori di Firebase stanno in un file solo, `sito/js/config.js`, come in GameNight Show. Prima erano in `links.json` e in una copia dentro l'app
+
+**Da fare per chi pubblica:** le regole sono cambiate e **vanno ripubblicate su Firebase** ([punto 3](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni)).
+
+**Dati e permessi Android:** come nella 1.1.0.
+
 ## 1.1.0 — 29 dicembre 2026
 
 Ognuno dal suo telefono. **1.1.0** perché arrivano funzioni nuove e tutto ciò che c'era resta compatibile.
@@ -38,7 +52,7 @@ Ognuno dal suo telefono. **1.1.0** perché arrivano funzioni nuove e tutto ciò 
 - Su un telefono affaticato due tocchi svelti sulla stessa voce potevano fare due volte la stessa cosa, per esempio due copie di una Soundboard: la finestra restava viva per un attimo dopo essersi chiusa. E due tocchi su «Sposta avanti» potevano valere uno
 - Cambiando solo `links.json` il lavoro CI diventava rosso, anche se la guida diceva che bastava quello. Il controllo pretendeva che cambiassero anche i valori di riserva dentro l'app: adesso accetta che si aggiornino con la versione dopo
 
-**Da fare per chi pubblica:** il server della lobby è collegato, ma si accende una volta sola su Firebase: pubblicare le regole e permettere gli ingressi anonimi ([punti 3 e 4](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni)). Fino ad allora il resto funziona come prima.
+**Da fare per chi pubblica:** la lobby si accende una volta sola su Firebase: pubblicare le regole e permettere gli ingressi anonimi ([punti 3 e 4](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni)). Fino ad allora il resto funziona come prima.
 
 **Dati:** schema 1, con un documento in più (`online`). Nessuna conversione: i backup passano da una versione all'altra in entrambi i sensi, e la 1.0.0 ignora ciò che non conosce.
 

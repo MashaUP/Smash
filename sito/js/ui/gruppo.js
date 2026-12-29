@@ -6,8 +6,8 @@ import { STORICO } from '../nucleo/schema.js';
 import { totaliDi } from '../nucleo/riepilogo.js';
 import { scadenza } from '../nucleo/stanza.js';
 import * as Turni from '../nucleo/turni.js';
-import { online, rileggi } from '../piattaforma/collegamenti.js';
-import { h, ridisegna } from './disegna.js';
+import { online } from '../piattaforma/collegamenti.js';
+import { h } from './disegna.js';
 import { conferma } from './finestre.js';
 import { crea, entraConCodice } from './online-ingresso.js';
 import { icona } from './pezzi.js';
@@ -45,12 +45,10 @@ const serate = () => app.stato.leggi('online').stanze.filter((x) => x.riepilogo 
 const togliSerata = async (x) => { if (await conferma({ titolo: x.riepilogo ? 'Eliminare questo riepilogo?' : 'Togliere questa lobby dall’elenco?', testo: x.riepilogo ? 'Si cancella da questo dispositivo. Chi c’era tiene il suo.' : 'La serata va avanti senza di te, e con il codice puoi rientrare.', cosa: x.riepilogo ? 'Elimina' : 'Togli' })) app.stato.cambia({ online: (o) => ({ ...o, stanze: o.stanze.filter((y) => y.id !== x.id) }) }); };
 const RigaSerata = (x) => { const t = x.riepilogo && totaliDi(x.riepilogo), nome = `Lobby di ${x.nome}`; return h('div', { chiave: x.id, class: 'voce' }, h('button', { class: 'voce-tasto', type: 'button', onclick: () => vai(`gruppo/online/${x.codice}`) }, icona('telefono'), h('span', { class: 'riga-testo' }, h('span', { class: 'riga-nome' }, nome), h('span', { class: 'riga-nota' }, t ? `Finita, ${quanti(t.persone, 'persona', 'persone')}, ${quanti(t.tutto, 'azione', 'azioni')}, ${quandoFu(x.riepilogo.finita)}` : `${x.stato === 'aperta' ? 'Su più telefoni' : 'Sei uscito'}, codice ${x.codice}, ${quandoFu(x.quando)}`)), icona('destra', 'fioca')), h('button', { class: 'tondo piano', type: 'button', 'aria-label': `${x.riepilogo ? 'Elimina il riepilogo della' : 'Togli dall’elenco la'} ${nome}`, onclick: () => void togliSerata(x) }, icona('cestino'))); };
 
-let riletto = false;
 /** Creare o entrare. Finché chi pubblica Smash! non ha collegato il server lo si dice qui, invece di far premere un pulsante che non può funzionare. */
 function PiuTelefoni() {
-  const c = !!online(); if (!c && !riletto) { riletto = true; void rileggi({ subito: true }).then((x) => { if (x) ridisegna(); }); }
   return h('section', { class: 'telefoni', 'aria-label': 'Ognuno dal suo telefono' }, h('div', { class: 'telefoni-testo' }, h('h2', { class: 'gioco-nome' }, icona('telefono'), 'Ognuno dal suo telefono'), h('p', { class: 'gioco-nota' }, 'Tutti premono insieme, anche lontani. Classifiche dal vivo, votazioni anonime, emoji e premi a fine serata.')),
-    c ? h('div', { chiave: 'tasti', class: 'telefoni-tasti' }, h('button', { class: 'tasto pieno', type: 'button', onclick: crea }, 'Crea una lobby'), h('button', { class: 'tasto', type: 'button', onclick: entraConCodice }, 'Ho un codice')) : h('p', { chiave: 'spenta', class: 'nota' }, 'Non ancora accesa: chi pubblica Smash! deve collegare il server.'));
+    online() ? h('div', { chiave: 'tasti', class: 'telefoni-tasti' }, h('button', { class: 'tasto pieno', type: 'button', onclick: crea }, 'Crea una lobby'), h('button', { class: 'tasto', type: 'button', onclick: entraConCodice }, 'Ho un codice')) : h('p', { chiave: 'spenta', class: 'nota' }, 'Non ancora accesa: chi pubblica Smash! deve collegare il server.'));
 }
 
 export function Gruppo() {

@@ -56,7 +56,7 @@ Restano possibili, e si accettano:
 ### L'identità anonima e la chiave
 
 - Alla prima lobby Firebase dà al dispositivo un identificativo a caso. Per rientrare come la stessa persona, l'app tiene il codice che lo rinnova nella memoria del browser; il permesso vero, che dura un'ora, resta solo nella pagina aperta. «Cancella tutto» toglie entrambi. Non finiscono nel backup né nel report.
-- La chiave in `links.json` (`online.apiKey`) **non è un segreto**: dice a quale progetto si parla, e [non dà accesso ai dati](https://firebase.google.com/docs/projects/api-keys). `npm run check` si ferma se una chiave compare altrove.
+- La chiave in `sito/js/config.js` **non è un segreto**, come quella di GameNight Show: dice a quale progetto si parla, e [non dà accesso ai dati](https://firebase.google.com/docs/projects/api-keys). `npm run check` si ferma se una chiave compare altrove.
 - La libreria di Firebase è quella ufficiale, presa da npm e tenuta in `sito/js/librerie/`: la pagina non carica codice da altri siti. `npm run check` ne confronta l'impronta.
 
 ## Permessi dell'app Android
@@ -73,7 +73,7 @@ Per importare un audio si usa il selettore di file di Android: l'app vede solo i
 
 - **Audio.** Si riconosce il tipo dal contenuto e non dal nome, si controllano misura e durata, si decodifica per intero prima di salvarlo. Un file rovinato o incompleto non entra.
 - **Backup.** Si controllano i codici di ogni file dello ZIP, le misure dichiarate e ogni campo dei dati. Ciò che non torna si scarta, e prima di sostituire qualcosa l'app mostra che cosa c'è dentro e chiede conferma.
-- **Link.** `links.json` può cambiare solo indirizzi di `github.com`, `discord.gg`, `discord.com`, `ko-fi.com` e `mashaup.github.io`, e il server della lobby solo con un altro database Firebase. Il resto si ignora.
+- **Link.** `links.json` può cambiare solo indirizzi di `github.com`, `discord.gg`, `discord.com`, `ko-fi.com` e `mashaup.github.io`. Il resto si ignora.
 - **Dati della lobby.** Nomi, domande ed emoji degli altri si mostrano come testo, mai come pagina, e ogni campo si ricontrolla: ciò che non torna si scarta.
 
 ## Aggiornamenti dell'app Android

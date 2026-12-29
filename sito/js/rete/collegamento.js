@@ -9,7 +9,7 @@ import { componi } from '../nucleo/riepilogo.js';
 import * as S from '../nucleo/stanza.js';
 import * as V from '../nucleo/votazioni.js';
 import { annota } from '../piattaforma/diagnosi.js';
-import { online, rileggi } from '../piattaforma/collegamenti.js';
+import { online } from '../piattaforma/collegamenti.js';
 import { identita, perFirebase } from './identita.js';
 
 const ATTESA = 12000, CODA = 'smash-coda', PULIZIA = 'smash-pulizia', REAZIONI = 30;
@@ -42,7 +42,7 @@ const entro = (p, ms = ATTESA) => { let t; return Promise.race([p, new Promise((
 let libreria = null;
 function carica() { libreria ??= Promise.all([import('../librerie/firebase-app.js'), import('../librerie/firebase-database.js')]).catch((e) => { libreria = null; throw Object.assign(new Guasto('libreria'), { cause: e }); }); return libreria; }
 async function pronta() {
-  conf = online(); if (!conf) { await rileggi({ subito: true }); conf = online(); } if (!conf) throw new Guasto(navigator.onLine === false ? 'rete' : 'spento');
+  conf = online(); if (!conf) throw new Guasto('spento');
   const [io, [A, X]] = await Promise.all([identita(conf), entro(carica(), 25e3)]); D = X;
   let a = A.getApps().find((x) => x.name === conf.databaseURL);
   if (!a) { a = A.initializeApp(conf, conf.databaseURL); D.forceWebSockets(); A._addOrOverwriteComponent(a, { name: 'auth-internal', type: 'PRIVATE', instanceFactory: () => perFirebase(conf), multipleInstances: false, serviceProps: {}, instantiationMode: 'LAZY', onInstanceCreated: null }); }

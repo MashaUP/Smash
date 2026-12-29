@@ -25,6 +25,8 @@ const DOPO_LA_FINE = e(ACCESSO, info('stato', "== 'finita'"), o(PERSONA, info('l
 
 // ── Pezzi per «.validate» ──
 const testo = (max) => `newData.isString() && newData.val().length > 0 && newData.val().length <= ${max}`, siNo = 'newData.isBoolean()', adesso = 'newData.val() == now', una = (...x) => `newData.isString() && newData.val().matches(/^(${x.join('|')})$/)`;
+/** Un valore che le regole usano poi come nome di un punto («esiste?») deve avere la forma di un nome: per Google un testo vuoto è il punto stesso, e «a/b» un punto più sotto. Esisterebbero sempre. */
+const nome = (forma) => `newData.isString() && newData.val().matches(/^${forma}$/)`, RISPOSTA = nome('o[0-9]{1,2}');
 const intero = (min, max) => `newData.isNumber() && newData.val() >= ${min} && newData.val() <= ${max} && newData.val() % 1 == 0`, niente = { '.validate': false }, valida = (x) => ({ '.validate': x });
 /** Un ramo, mai un testo o un numero al suo posto: le regole dei rami sotto non lo vedrebbero, e potrebbe essere lungo quanto si vuole. */
 const ramo = { '.validate': 'newData.hasChildren()' };
@@ -114,7 +116,7 @@ const PUO_VOTARE = `${e(IO, DENTRO, info('stato', "!= 'finita'"), SI_VOTA)} && (
 const voti = {
   $v: {
     n: { '.read': LEGGE, '.write': e(DENTRO, 'newData.isNumber()', `newData.val() == ${conto('data')} + 1`, PRIMO_VOTO(1)) },
-    ultima: { '.write': `${DENTRO} && ((newData.isString() && ${v('o')}.hasChild(newData.val()) && ${FISSO} && ${PRIMO_VOTO(1)}) || (!newData.exists() && ${CHIUSA}))` },
+    ultima: { '.write': `${DENTRO} && ((${RISPOSTA} && ${v('o')}.hasChild(newData.val()) && ${FISSO} && ${PRIMO_VOTO(1)}) || (!newData.exists() && ${CHIUSA}))` },
     conti: {
       '.read': `${LEGGE} && ${RIVELATA}`,
       $o: {
@@ -128,7 +130,7 @@ const voti = {
       $uid: {
         '.read': IO,
         q: { '.write': `${PUO_VOTARE} && !data.exists() && newData.val() == true && newData.parent().parent().parent().child('n').val() == ${conto('data.parent().parent().parent().child(\'n\')')} + 1 && (${CAMBIA} || ${MULTIPLA} || ${nuovoMucchio(ULTIMA_RISPOSTA)} == ${conto(mucchio(ULTIMA_RISPOSTA))} + 1)` },
-        s: { '.write': `${PUO_VOTARE} && ${CAMBIA} && ${UNA_SOLA} && newData.isString() && newData.parent().hasChild(newData.val()) && (!data.exists() || data.val() == newData.val() || !newData.parent().hasChild(data.val()))` },
+        s: { '.write': `${PUO_VOTARE} && ${CAMBIA} && ${UNA_SOLA} && ${RISPOSTA} && newData.parent().hasChild(newData.val()) && (!data.exists() || data.val() == newData.val() || !newData.parent().hasChild(data.val()))` },
         $o: {
           '.write': `${PUO_VOTARE} && ${CAMBIA} && ${v('o')}.hasChild($o) && newData.parent().hasChild('q') && ((newData.val() == true && !data.exists() && ${nuovoMucchio('$o')} == ${conto(mucchio('$o'))} + 1 && (${MULTIPLA} || newData.parent().child('s').val() == $o)) || (!newData.exists() && data.exists() && ${nuovoMucchio('$o')} == ${mucchio('$o')}.val() - 1))`,
         },
@@ -149,7 +151,7 @@ const pubblico = {
     '.validate': "newData.hasChildren(['v', 'nome', 'host', 'stato', 'creata', 'visibile', 'reazioni', 'porte', 'link'])",
     v: valida('newData.val() == 1'), nome: valida(testo(L.nome)), creata: valida('newData.val() == (data.exists() ? data.val() : now)'),
     // Il ruolo lo passa chi ce l'ha; se è sparito da un minuto lo può prendere chiunque sia dentro, altrimenti la serata resterebbe bloccata
-    host: { '.write': `newData.exists() && ((${HOST}) || (${e(DENTRO, 'newData.val() == auth.uid', `${presente('data.val()')}.isNumber()`, `${presente('data.val()')}.val() < now - ${HOST_SPARITO}`)}))`, '.validate': `newData.isString() && ${dopo(2, 'persone')}.hasChild(newData.val()) && !${dopo(2, 'fuori')}.hasChild(newData.val())` },
+    host: { '.write': `newData.exists() && ((${HOST}) || (${e(DENTRO, 'newData.val() == auth.uid', `${presente('data.val()')}.isNumber()`, `${presente('data.val()')}.val() < now - ${HOST_SPARITO}`)}))`, '.validate': `${nome('[0-9A-Za-z_-]+')} && ${dopo(2, 'persone')}.hasChild(newData.val()) && !${dopo(2, 'fuori')}.hasChild(newData.val())` },
     stato: campo(`${una('attesa', 'attiva', 'pausa', 'finita')} && (newData.val() != 'attesa' || !data.exists())`),
     iniziata: { '.write': e(HOST, '!data.exists()', 'newData.exists()'), '.validate': adesso }, finita: campo(adesso, true),
     visibile: campo(una('tutti', 'host', 'nessuno')), reazioni: campo(siNo), porte: campo(siNo), link: campo(siNo), $altro: niente,

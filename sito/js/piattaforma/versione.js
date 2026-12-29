@@ -1,5 +1,5 @@
 // Scritto da «npm run prepara» a partire da version.json e links.json: non modificarlo a mano.
-export const VERSIONE = '1.1.0';
+export const VERSIONE = '1.1.1';
 export const DATA = '2026-12-29';
 export const NOVITA = [
   'Ognuno dal suo telefono: crea una lobby, gli altri entrano con il QR, il link o un codice. Fino a 30 persone, anche lontane',
@@ -9,7 +9,8 @@ export const NOVITA = [
   'A fine serata premi sui numeri veri e un riepilogo da condividere, come immagine o con un link',
   'Da soli non cambia niente: senza account, e anche senza rete',
   'Corretto: con Firefox dal 115 al 124 un pulsante con un\'emoji come icona impediva di leggere i dati',
-  'Corretto: su un telefono affaticato due tocchi svelti potevano fare due volte la stessa cosa, o uno dei due perdersi'
+  'Corretto: su un telefono affaticato due tocchi svelti potevano fare due volte la stessa cosa, o uno dei due perdersi',
+  'Corretto: nelle votazioni il server accettava una risposta che non esiste'
 ];
 export const COLLEGAMENTI = {
   github: {
@@ -57,8 +58,4 @@ export const COLLEGAMENTI = {
     enabled: true,
     label: 'Smash! nel browser'
   }
-};
-export const ONLINE = {
-  apiKey: 'AIzaSyDYvnyCJuaQaFWcKmiAtDc24eoop6Rhmfg',
-  databaseURL: 'https://smash-755fc-default-rtdb.europe-west1.firebasedatabase.app'
 };

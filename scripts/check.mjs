@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import { codice, PERMESSI, PUBBLICA } from './apk.mjs';
+import { firebaseConfig } from '../sito/js/config.js';
 import { MODELLI, PACCHETTI, SUONI } from '../sito/js/nucleo/catalogo.js';
-import { ONLINE } from '../sito/js/piattaforma/versione.js';
 
 const RADICE = resolve(import.meta.dirname, '..'), guai = [], legge = (f) => readFileSync(join(RADICE, f), 'utf8'), guaio = (t) => guai.push(t), SALTA = new Set(['node_modules', 'dist', '.git', '__pycache__']);
 const tutti = (d = RADICE) => readdirSync(d).flatMap((n) => { const p = join(d, n); return SALTA.has(n) ? [] : statSync(p).isDirectory() ? tutti(p) : [relative(RADICE, p).replaceAll('\\', '/')]; });
@@ -29,10 +29,10 @@ for (const k of ['github', 'site', 'discord', 'kofi', 'documentation', 'changelo
 for (const [k, x] of Object.entries(links.links ?? {})) { let u; try { u = new URL(x.url); } catch { guaio(`links.json: indirizzo non valido in «${k}»`); continue; } if (u.protocol !== 'https:' || !(HOST[k] ?? OVUNQUE).includes(u.hostname)) guaio(`links.json: «${k}» punta a ${u.origin}, che non è tra gli indirizzi ammessi`); if (typeof x.enabled !== 'boolean' || typeof x.label !== 'string') guaio(`links.json: «${k}» senza enabled o label`); }
 
 // ── Il server della lobby su più telefoni: o tutte e due le voci, o nessuna ──
-const { apiKey = '', databaseURL = '' } = links.online ?? {}; if (!links.online) guaio('links.json: manca «online» (vuoto, se il server non è ancora collegato)');
+const CONFIG = 'sito/js/config.js', { apiKey = '', databaseURL = '' } = firebaseConfig;
 if (apiKey || databaseURL) {
-  if (!/^AIza[\w-]{35}$/.test(apiKey)) guaio('links.json: online.apiKey non è una chiave web di Firebase. Comincia con AIza e ha 39 caratteri: Impostazioni progetto › Generali.');
-  if (/firebaseio\.com/.test(databaseURL)) guaio('links.json: online.databaseURL è un database negli Stati Uniti. Va creato in Belgio (europe-west1): la regione dopo non si cambia, serve un database nuovo.'); else if (!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.firebasedatabase\.app$/.test(databaseURL)) guaio('links.json: online.databaseURL deve essere come https://….europe-west1.firebasedatabase.app, senza altro in fondo');
+  if (!/^AIza[\w-]{35}$/.test(apiKey)) guaio(`${CONFIG}: apiKey non è una chiave web di Firebase. Comincia con AIza e ha 39 caratteri: Impostazioni progetto › Generali.`);
+  if (/firebaseio\.com/.test(databaseURL)) guaio(`${CONFIG}: databaseURL è un database negli Stati Uniti. Va creato in Belgio (europe-west1): la regione dopo non si cambia, serve un database nuovo.`); else if (!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.firebasedatabase\.app$/.test(databaseURL)) guaio(`${CONFIG}: databaseURL deve essere come https://….europe-west1.firebasedatabase.app, senza altro in fondo`);
 }
 
 // ── Librerie di altri: esattamente quelle prese da npm (scripts/librerie.mjs) ──
@@ -57,7 +57,7 @@ const SEGRETI = [[/-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/, 'chiave privata'], 
 for (const f of file) {
   if (f === PUBBLICA.file) continue; // l'unica chiave che può stare qui: è pubblica di proposito (docs/ANDROID.md)
   if (/\.(jks|keystore|p12|pfx|pem|apk|aab)$|(^|\/)(keystore\.properties|\.env(\..+)?)$/i.test(f)) guaio(`${f}: chiavi, password e pacchetti Android non stanno nel repository`);
-  if (/\.(png|jpe?g|webp|woff2|mp3|ico)$/.test(f)) continue; let t = legge(f); if (['links.json', 'sito/js/piattaforma/versione.js'].includes(f)) for (const k of [apiKey, ONLINE.apiKey]) if (k) t = t.replace(k, ''); // la chiave web di Firebase dice solo a quale progetto si parla: chi può fare che cosa lo decidono le regole (SECURITY.md)
+  if (/\.(png|jpe?g|webp|woff2|mp3|ico)$/.test(f)) continue; let t = legge(f); if (f === CONFIG && apiKey) t = t.replace(apiKey, ''); // la chiave web di Firebase dice solo a quale progetto si parla: chi può fare che cosa lo decidono le regole (SECURITY.md)
   for (const [r, nome] of SEGRETI) if (r.test(t)) guaio(`${f}: sembra esserci un segreto (${nome})`);
 }
 

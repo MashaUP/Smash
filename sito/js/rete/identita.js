@@ -3,7 +3,7 @@
 // non finisce nel backup né nel report, e «Cancella tutto» lo butta.
 const CHIAVE = 'smash-identita', ATTESA = 12000, ANTICIPO = 5 * 60e3;
 
-/** perche: 'rete' | 'anonimi' (su Firebase manca l'accesso anonimo) | 'chiave' (links.json non torna) | 'troppi' | 'server' */
+/** perche: 'rete' | 'anonimi' (su Firebase manca l'accesso anonimo) | 'chiave' (Firebase non la riconosce) | 'troppi' | 'server' */
 export class Accesso extends Error { constructor(perche, dettaglio = '') { super(`Accesso anonimo: ${perche}${dettaglio ? ` (${dettaglio})` : ''}`); this.name = 'Accesso'; this.perche = perche; } }
 
 let io = null, inCorso = null, sveglia = 0; const ascoltatori = new Set();

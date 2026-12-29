@@ -1,5 +1,6 @@
-// I link a GitHub, Discord e Ko-fi, e l'indirizzo del server della lobby su più telefoni. Si cambiano modificando links.json nel repository, senza pubblicare una versione nuova.
-import { COLLEGAMENTI, ONLINE } from './versione.js';
+// I link a GitHub, Discord e Ko-fi: si cambiano modificando links.json nel repository, senza pubblicare una versione nuova. Il server della lobby su più telefoni sta in config.js.
+import { firebaseConfig } from '../config.js';
+import { COLLEGAMENTI } from './versione.js';
 
 export const GREZZO = 'https://raw.githubusercontent.com/MashaUP/Smash/main/';
 const HOST = { github: ['github.com'], discord: ['discord.gg', 'discord.com'], kofi: ['ko-fi.com'] }, OVUNQUE = ['github.com', 'discord.gg', 'discord.com', 'ko-fi.com', 'mashaup.github.io'], OGNI = 12 * 3600e3, CHIAVE = 'smash-link';
@@ -23,12 +24,12 @@ export function validaServer(x) {
 }
 const memoria = { leggi() { try { return JSON.parse(localStorage.getItem(CHIAVE)) ?? {}; } catch { return {}; } }, scrivi(x) { try { localStorage.setItem(CHIAVE, JSON.stringify(x)); } catch { /* si rileggerà */ } } };
 
-let ora = COLLEGAMENTI, server = validaServer(ONLINE);
-/** Dove sta il server della lobby su più telefoni. Null finché nessuno l'ha acceso. */
+let ora = COLLEGAMENTI; const server = validaServer(firebaseConfig);
+/** Dove sta il server della lobby su più telefoni. Null se in config.js non c'è. */
 export const online = () => server;
 /** Il link, oppure null se è spento. */
 export const link = (k) => (ora[k]?.enabled ? ora[k] : null);
-const prendi = (j) => { ora = valida(j); if (j && 'online' in j) server = validaServer(j.online); };
+const prendi = (j) => { ora = valida(j); };
 export function dallaMemoria() { const m = memoria.leggi(); if (m.dati) prendi(m.dati); }
 /** Rilegge i link al massimo ogni 12 ore. Senza rete restano gli ultimi buoni. */
 export async function rileggi({ subito = false } = {}) {

@@ -84,7 +84,8 @@ class Foto {
   get x() { return prendi(this.radice, this.via); }
   val() { const x = this.x; return x !== null && typeof x === 'object' ? { oggetto: true } : x; }
   exists() { return this.x !== null; }
-  child(p) { if (typeof p !== 'string' || p === '') male('child vuole un percorso'); if (/[.#$[\]]/.test(p)) male(`percorso non ammesso: ${p}`); return new Foto(this.radice, [...this.via, ...pezzi(p)]); }
+  /** Un percorso vuoto è il punto stesso, e le barre in più non contano: Google fa così (visto sull'emulatore ufficiale). Chi scrive un testo vuoto al posto di un nome passerebbe quindi ogni «esiste?». */
+  child(p) { if (typeof p !== 'string') male('child vuole un percorso'); if (/[.#$[\]]/.test(p)) male(`percorso non ammesso: ${p}`); return new Foto(this.radice, [...this.via, ...pezzi(p)]); }
   parent() { return this.via.length ? new Foto(this.radice, this.via.slice(0, -1)) : male('la radice non ha un genitore'); }
   hasChild(p) { return this.child(p).exists(); }
   hasChildren(e) { if (e === undefined) return this.x !== null && typeof this.x === 'object'; if (!e.length) male('hasChildren vuole almeno un nome'); return e.every((p) => this.hasChild(p)); }
