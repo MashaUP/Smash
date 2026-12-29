@@ -1,6 +1,6 @@
 # Smash!
 
-Due pulsanti, **Smash** e **Pass**, e il suono parte all'istante. Attorno, per chi li vuole, una Soundboard da personalizzare e due giochi di gruppo.
+Due pulsanti, **Smash** e **Pass**, e il suono parte all'istante. Attorno, per chi li vuole, una Soundboard da personalizzare e i giochi di gruppo: su un telefono solo, oppure ognuno dal suo.
 
 **[Apri Smash!](https://mashaup.github.io/Smash/)** · gratis, senza account, senza pubblicità, anche senza rete.
 
@@ -14,7 +14,8 @@ Due pulsanti, **Smash** e **Pass**, e il suono parte all'istante. Attorno, per c
 - **Soundboard.** 28 effetti e 4 basi che girano senza stacchi. Aggiungi pulsanti, cambia nome, colore, icona, ordine e suono; più pagine da sfogliare, più Soundboard, tre dimensioni, uno Stop che ferma tutto.
 - **I tuoi suoni.** Importa MP3, WAV, OGG, M4A, FLAC e gli altri formati che il tuo browser sa leggere, fino a 20 MB o 3 minuti, e usali ovunque.
 - **A turni.** Tutti votano la stessa cosa, uno alla volta. Anche in segreto: i voti si scoprono alla fine.
-- **Lobby.** Scegli chi tocca e premi: la classifica si aggiorna da sola. Si annulla, si corregge, si mette in pausa, si riprende domani.
+- **Lobby.** Tutti su un telefono: scegli chi tocca e premi, la classifica si aggiorna da sola. Si annulla, si corregge, si mette in pausa, si riprende domani.
+- **Ognuno dal suo telefono.** Fino a 30 persone, anche lontane: classifiche dal vivo, votazioni anonime, qualsiasi emoji della tastiera, premi e riepilogo a fine serata. [Come si fa](#una-serata-ognuno-dal-suo-telefono).
 - **Quattro temi:** Dark Neon, Arcade Retro, Minimal Light, Party Color.
 
 ![I quattro temi](docs/schermate/temi.jpg)
@@ -30,6 +31,21 @@ Due pulsanti, **Smash** e **Pass**, e il suono parte all'istante. Attorno, per c
 Le tre versioni sono la stessa app. **La memoria invece è separata:** ciò che fai nel sito non compare nell'app Android, e viceversa. Per spostare tutto: Impostazioni › Salva un backup, poi Ripristina un backup dall'altra parte.
 
 Dopo la prima apertura funziona tutto senza rete, compresi importazione e giochi. L'app Android funziona senza rete da subito.
+
+### Una serata, ognuno dal suo telefono
+
+![Si gioca, si vota, si finisce: tre momenti della lobby su più telefoni](docs/schermate/serata.jpg)
+
+1. **Gruppo › Crea una lobby.** Scrivi il tuo nome: la Soundboard della serata è la tua, uguale per tutti.
+2. **Gli altri entrano** inquadrando il QR, aprendo il link, o scrivendo il codice di sei caratteri in Gruppo › Ho un codice. Va bene il browser, non serve installare niente.
+3. **Inizia.** Ognuno preme dal suo telefono e il suono parte lì. Chi arriva tardi entra lo stesso.
+
+Chi crea la lobby è l'host. Dall'ingranaggio decide chi vede le classifiche (tutti, solo lui, nessuno fino alla fine), lancia le votazioni, spegne le reazioni, chiude gli ingressi, toglie una persona, passa il ruolo. Quando chiude la serata compaiono su tutti i telefoni premi, classifiche e numeri, da condividere con un'immagine o con un link.
+
+- **Serve la rete.** Se cade per un po' si continua a premere: le azioni partono quando torna, e contano una volta sola.
+- **I voti sono anonimi** per tutti, host compreso. [Fin dove](SECURITY.md#la-lobby-su-più-telefoni).
+- **I suoni importati** restano sul telefono dell'host: nella lobby ci sono quelli pronti.
+- **Qualsiasi emoji** si scrive nel campo in basso; con il + si mette nella propria barra rapida.
 
 ### Tastiera
 
@@ -54,11 +70,14 @@ I dati restano. Che cosa cambia in ogni versione: [CHANGELOG](CHANGELOG.md).
 - **iPhone, musica che si ferma o silenzioso.** Impostazioni › Suona anche in silenzioso: acceso si sente sempre ma la musica delle altre app si ferma, spento il contrario. Le versioni vecchie di iOS non lasciano scegliere.
 - **«Questo browser è troppo vecchio».** Servono Chrome o Edge 111, Firefox 115, Safari 16.4 o più recenti (inizio 2023). Su Android aggiorna «Android System WebView» dal Play Store.
 - **Un audio non si importa.** Il messaggio dice perché. Se il formato non è tra quelli del tuo browser, convertilo in MP3.
+- **La lobby su più telefoni dice «Non ancora accesa».** Chi pubblica Smash! deve collegare il server, una volta sola: [come](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni).
 - **Altro:** Impostazioni › Copia il report, e [segnalalo](https://github.com/MashaUP/Smash/issues/new?template=bug.yml).
 
 ## Privacy
 
-Tutto resta sul tuo dispositivo: audio importati, nomi di chi gioca, voti, contatori. Non ci sono account, statistiche o server. La rete serve per aprire il sito, per leggere due file pubblici su GitHub (versione e link) e, su Android, per scaricare un aggiornamento se lo chiedi. I dettagli sono in [SECURITY.md](SECURITY.md).
+Tutto resta sul tuo dispositivo: audio importati, nomi di chi gioca, voti, contatori. Non ci sono account né statistiche. La rete serve per aprire il sito, per leggere due file pubblici su GitHub (versione e link) e, su Android, per scaricare un aggiornamento se lo chiedi.
+
+**Fa eccezione la lobby su più telefoni, e solo se la usi:** nome, pressioni, emoji e votazioni passano da un server (Firebase, di Google) e dopo una settimana scadono. I dettagli sono in [SECURITY.md](SECURITY.md).
 
 L'app Android chiede tre permessi: vibrazione, rete, e «installare app» per consegnare ad Android l'aggiornamento che hai chiesto. Niente microfono, contatti, posizione o accesso ai file.
 
@@ -66,14 +85,15 @@ L'app Android chiede tre permessi: vibrazione, rete, e «installare app» per co
 
 | Dove | Come |
 | --- | --- |
-| Chrome 159 | Tutte le prove, dal telefono piccolo alla TV |
-| Firefox su Linux, Edge su Windows, Safari su Mac | Le funzioni essenziali |
-| L'APK con Android 14 e 15, su emulatori | Si installa, si apre, conta, si gira, si riapre, funziona senza rete |
-| iPhone e telefoni Android veri | **Non ancora.** Che cosa guardare: [piano delle prove](docs/TEST_PLAN.md#da-provare-a-mano) |
+| Chrome 159 | Tutte le prove, dal telefono piccolo alla TV. La lobby su più telefoni, con telefoni simulati e un server finto |
+| WebKit su Linux, il motore di Safari | Le funzioni essenziali, lobby su più telefoni compresa |
+| Firefox su Linux, Edge su Windows, Safari su Mac | Le funzioni essenziali della 1.0.0 |
+| L'APK con Android 14 e 15, su emulatori | La 1.0.0: si installa, si apre, conta, si gira, si riapre, funziona senza rete |
+| iPhone e telefoni Android veri, il server vero di Firebase | **Non ancora.** Che cosa guardare: [piano delle prove](docs/TEST_PLAN.md#da-provare-a-mano) |
 
 ## Per chi programma
 
-Niente da compilare e nessuna libreria: la cartella `sito/` è il sito.
+Niente da compilare: la cartella `sito/` è il sito. L'unica libreria è quella di Firebase, che si carica solo aprendo una lobby su più telefoni.
 
 ```bash
 npm run servi        # http://localhost:8080/Smash/

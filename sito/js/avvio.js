@@ -21,6 +21,7 @@ import * as Turni from './ui/gioco-turni.js';
 import { Gruppo, inCorso, pulisciBozze } from './ui/gruppo.js';
 import * as Home from './ui/home.js';
 import { cercaAggiornamento, Impostazioni, Informazioni, Privacy, spiegaGuasto } from './ui/impostazioni.js';
+import * as Online from './ui/online.js';
 import { icona, marchio } from './ui/pezzi.js';
 import { Raccolta } from './ui/raccolta.js';
 import { comincia, qui, su, suRotta, vai } from './ui/rotte.js';
@@ -33,12 +34,12 @@ const scorrimenti = new Map(); let rotta = ['home'];
 function Schermata() {
   const [a, b, c] = rotta;
   if (a === 'soundboard') return Board.Soundboard();
-  if (a === 'gruppo') return b === 'turni' ? Turni.PartitaTurni(c) : b === 'lobby' ? Lobby.LobbyLocale(c) : Gruppo();
+  if (a === 'gruppo') return b === 'turni' ? Turni.PartitaTurni(c) : b === 'lobby' ? Lobby.LobbyLocale(c) : b === 'online' ? Online.Online(c) : Gruppo();
   if (a === 'impostazioni') return b === 'suoni' ? Raccolta() : b === 'privacy' ? Privacy() : b === 'informazioni' ? Informazioni() : Impostazioni();
   return Home.Home();
 }
 function App() {
-  const suona = rotta[0] !== 'soundboard' && app.motore.inCorso('board').length > 0, giochi = rotta[0] !== 'gruppo' && inCorso().some((t) => t.x.stato !== 'preparazione'), kofi = Link.link('kofi'), discord = Link.link('discord');
+  const suona = rotta[0] !== 'soundboard' && app.motore.inCorso('board').length > 0, giochi = rotta[0] !== 'gruppo' && (Online.inCorso() || inCorso().some((t) => t.x.stato !== 'preparazione')), kofi = Link.link('kofi'), discord = Link.link('discord');
   return [
     h('a', { chiave: 'salta', class: 'salta', href: '#contenuto', onclick: (e) => { e.preventDefault(); document.getElementById('contenuto').focus(); } }, 'Vai al contenuto'),
     h('nav', { chiave: 'nav', class: 'nav', 'aria-label': 'Sezioni' }, marchio(), h('div', { class: 'nav-voci' }, NAV.map(([k, n, i]) => { const attivo = rotta[0] === k, segnale = (k === 'soundboard' && suona && ', sta suonando') || (k === 'gruppo' && giochi && ', c’è un gioco in corso') || (k === 'impostazioni' && agg.nuova && `, è uscita la ${agg.nuova}`); return h('a', { chiave: k, href: `#${k}`, 'aria-current': attivo ? 'page' : null }, icona(attivo ? `${i}-pieno` : i), h('span', null, n), segnale && h('span', { chiave: 'segnale', class: 'segnale' }, h('span', { class: 'letto' }, segnale))); })),
@@ -51,9 +52,9 @@ function App() {
 // ── Cambio di schermata ──
 suRotta((nuova, prima) => {
   const m = document.getElementById('contenuto'); if (prima && m) scorrimenti.set(prima.join('/'), m.scrollTop);
-  Home.tasti.annulla(); Turni.annullaPressioni(); Lobby.annullaPressioni(); Board.esciDaModifica(); app.motore.ferma('prova'); sgombera(); rotta = nuova; if (prima?.[0] === 'gruppo' && nuova.length < 3) pulisciBozze();
+  Home.tasti.annulla(); Turni.annullaPressioni(); Lobby.annullaPressioni(); Online.annullaPressioni(); Board.esciDaModifica(); app.motore.ferma('prova'); sgombera(); rotta = nuova; if (prima?.[0] === 'gruppo' && nuova.length < 3) pulisciBozze(); if (prima?.[1] === 'online') Online.lascia();
   document.title = nuova[0] === 'home' ? 'Smash!' : `${NAV.find(([k]) => k === nuova[0])[1]} – Smash!`; try { localStorage.setItem('smash-dove', JSON.stringify({ dove: nuova.join('/'), quando: Date.now() })); } catch { /* si ripartirà dalla Home */ }
-  ridisegnaSubito(); const c = document.getElementById('contenuto'); c.scrollTop = nuova.length < (prima?.length ?? 0) ? (scorrimenti.get(nuova.join('/')) ?? 0) : 0; c.focus({ preventScroll: true }); if (nuova[0] === 'soundboard') void app.motore.deposito?.preparaTutti(Board.suoniDellaPagina());
+  ridisegnaSubito(); const c = document.getElementById('contenuto'); c.scrollTop = nuova.length < (prima?.length ?? 0) ? (scorrimenti.get(nuova.join('/')) ?? 0) : 0; c.focus({ preventScroll: true }); if (nuova[0] === 'soundboard') void app.motore.deposito?.preparaTutti(Board.suoniDellaPagina()); if (nuova[1] === 'online') Online.arrivo();
 });
 
 // ── Le impostazioni che valgono fuori dallo stato ──
@@ -67,12 +68,12 @@ function applica() {
 const scrive = (e) => e.ctrlKey || e.metaKey || e.altKey || qualcunaAperta() || e.target.closest?.('input:not([type=radio],[type=checkbox],[type=range]), textarea, select, [contenteditable]');
 addEventListener('keydown', (e) => {
   if (scrive(e)) return; if (e.key === 'Escape') { app.motore.fermaTutto(); return; }
-  const t = rotta[0] === 'home' ? Home.tasti.tasto(e, true) : rotta[0] === 'soundboard' ? Board.tasto(e) : rotta[1] === 'turni' ? Turni.tastiera(e, true) : rotta[1] === 'lobby' ? Lobby.tastiera(e, true) : false; if (t) e.preventDefault();
+  const t = rotta[0] === 'home' ? Home.tasti.tasto(e, true) : rotta[0] === 'soundboard' ? Board.tasto(e) : rotta[1] === 'turni' ? Turni.tastiera(e, true) : rotta[1] === 'lobby' ? Lobby.tastiera(e, true) : rotta[1] === 'online' ? Online.tastiera(e, true) : false; if (t) e.preventDefault();
 });
-addEventListener('keyup', (e) => { if (rotta[0] === 'home') Home.tasti.tasto(e, false); else if (rotta[1] === 'turni') Turni.tastiera(e, false); else if (rotta[1] === 'lobby') Lobby.tastiera(e, false); });
+addEventListener('keyup', (e) => { if (rotta[0] === 'home') Home.tasti.tasto(e, false); else if (rotta[1] === 'turni') Turni.tastiera(e, false); else if (rotta[1] === 'lobby') Lobby.tastiera(e, false); else if (rotta[1] === 'online') Online.tastiera(e, false); });
 
 // ── L'app perde o riprende l'attenzione ──
-const lascia = () => { Home.tasti.annulla(); Turni.annullaPressioni(); Lobby.annullaPressioni(); };
+const lascia = () => { Home.tasti.annulla(); Turni.annullaPressioni(); Lobby.annullaPressioni(); Online.annullaPressioni(); };
 addEventListener('blur', lascia);
 document.addEventListener('visibilitychange', () => {
   const m = app.motore; if (!m) return;

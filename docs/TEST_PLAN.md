@@ -8,10 +8,13 @@
 | `npm run test:e2e` | L'app intera in Chrome, da telefono e da computer | Python 3, `pip install playwright`, Chrome, ffmpeg |
 | `npm run test:android` | Il codice Java, con un Android finto | JDK 17 |
 | `npm run apk` | Costruisce l'APK e lo rilegge | [ANDROID.md](ANDROID.md#costruirlo-sul-proprio-computer) |
-| `python3 tests/altri-browser/prove.py firefox` | Le funzioni essenziali altrove: `firefox`, `edge`, `safari`, `webkit` | `pip install selenium` e il browser |
+| `python3 tests/altri-browser/prove.py firefox` | Le funzioni essenziali altrove, con una serata intera nella lobby su più telefoni: `firefox`, `edge`, `safari`, `webkit` | `pip install selenium` e il browser |
+| Actions › **Regole** | Le regole del server sull'emulatore ufficiale di Firebase | Parte da solo quando cambiano |
 | `npm run test:telefono -- file.apk` | L'APK su un telefono o un emulatore. Su GitHub parte a ogni push | adb |
 
 Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lancia il gruppo 2, `… "voto segreto"` quelle con quelle parole nel titolo.
+
+**Il server delle prove.** La lobby su più telefoni si prova con un Firebase finto (`tests/finto/`): parla il protocollo della libreria ufficiale e applica le regole vere, quelle da incollare in Firebase. Ogni telefono è un browser a sé. Serve a far cadere la rete, perdere risposte, sbagliare gli orologi, barare. Non dice come si comporta Google: quello lo dicono l'emulatore ufficiale e una serata vera.
 
 **Come ascolta chi non ha orecchie.** Le prove registrano ogni suono che parte davvero dal motore audio: quale file, quando, con che volume, se si ripete, quando si ferma. «Suona quello giusto» vuol dire che dal contesto audio del browser è partito quel file, una volta sola.
 
@@ -27,29 +30,29 @@ Le prove nel browser si possono restringere: `python3 tests/e2e/prove.py 2` lanc
 | `6_aspetto` | Ogni schermata, nei quattro temi, in dieci formati dal telefono da 320 pixel alla TV, e con il testo al 200%: niente di tagliato, sovrapposto o troppo piccolo da toccare |
 | `7_robustezza` | Uso a caso, tastiera, contrasto elevato, meno animazioni, ritardo tra tocco e suono, iPhone simulato, file mancanti |
 | `8_android` | La pagina con il ponte Android simulato: Indietro, audio, pausa, salvataggio, versione nuova, aggiornamento |
-| `unita` | Regole di voci, pressione, Soundboard, turni, lobby, conteggi, dati, migrazioni, contrasto dei colori; i lavori di GitHub; la prova sul telefono, con un telefono finto |
+| `9_online` | Più telefoni insieme: entrare con QR, link e codice; classifiche dal vivo, per pulsante, nascoste; pressioni simultanee, rete che cade, risposte perse, annullamenti; votazioni libere, a tempo, a più scelte, in pausa, rivelate insieme; qualsiasi emoji, limiti, barra rapida; poteri dell'host e tentativi di barare; premi, riepilogo, immagine e link; ogni schermata in otto formati |
+| `unita` | Regole di voci, pressione, Soundboard, turni, lobby, conteggi, dati, migrazioni, contrasto dei colori; classifiche, premi, votazioni, emoji, QR, accesso anonimo; **le regole del server, con un attacco per ogni condizione che da sola ferma qualcosa**; i lavori di GitHub; la prova sul telefono, con un telefono finto |
 | `android` | File serviti dall'APK, ponte, scaricamento, impronta, firma, versione, installazione |
 
-## Ultimo giro completo: 1.0.0, 28 dicembre 2026
+## Ultimo giro completo: 1.1.0, 29 dicembre 2026
 
 | Prova | Dove | Esito |
 | --- | --- | --- |
-| Unità | Node 22 | 146 su 146 |
-| App intera (`1` – `8`) | Chrome 159 senza finestra, su Linux; telefono e tablet simulati | 144 su 144 |
-| Funzioni essenziali | Firefox 162, su Linux | 10 su 10 |
-| Funzioni essenziali | WebKitGTK 2.52, il motore di Safari su Linux | 10 su 10 |
-| App intera, senza i gruppi `6` e `7` | Chromium 113, il motore atteso sull'emulatore con Android 14 | 117 su 117 |
-| Motore troppo vecchio | Chromium 83, quello di Android 11 | Compare il messaggio che dice che cosa aggiornare |
+| Unità | Node 22 | 224 su 224 |
+| App intera (`1` – `9`) | Chrome 159 senza finestra, su Linux; telefoni e tablet simulati, server finto | 191 su 191. Nell'ultimo giro intero 190: l'altra correva più del limite tra due reazioni, è stata corretta e il gruppo `9` rifatto per intero |
+| Funzioni essenziali, con una serata nella lobby | WebKitGTK 2.52, il motore di Safari su Linux | 11 su 11 |
+| Regole del server | Motore delle prove: tolta una condizione alla volta, contate quelle la cui mancanza cambia qualcosa per un milione di scritture d'attacco | Una prova se ne accorge 347 volte su 347 |
+| Lobby piena | 30 persone, 56 azioni al secondo, un telefono con il processore rallentato 4 volte | Tutte contate; dal tocco al suono 18 ms; la trentunesima resta fuori |
+| Emoji | Le 5225 dell'elenco ufficiale Unicode 17 | Tutte riconosciute, e accettate dalle regole |
 | Codice Android | Java 21 con un Android finto | 26 su 26 |
-| APK | Costruito e riletto: firma, permessi, file identici al sito | Riuscito |
-| Resistenza | 6000 pressioni di fila, poi sei minuti di uso a caso | Conti esatti, memoria ferma tra 3 e 4 MB, nessun errore |
-| Voci | Riconoscitore vocale, 42 parole simili | 26 su 26 |
 
-**Non provato:** telefoni veri, iPhone, Brave, Samsung Internet, il lavoro Release di GitHub, i suoni ascoltati da una persona.
+**Fatte con la 1.0.0 e non ripetute:** Firefox 162 (10 su 10), Chromium 113, Chromium 83, l'APK costruito e riletto, 6000 pressioni di fila, il riconoscitore vocale sulle voci.
+
+**Non provato:** il server vero di Firebase, l'emulatore ufficiale (il lavoro Regole non è mai partito), telefoni veri, tastiere emoji vere, iPhone; la lobby su più telefoni con Firefox, Edge e Safari; l'APK della 1.1.0; Brave, Samsung Internet; il lavoro Release di GitHub; i suoni ascoltati da una persona.
 
 ## Sui server di GitHub
 
-28 dicembre 2026, sui file della 1.0.0.
+28 dicembre 2026, sui file della 1.0.0. La 1.1.0 non ci è ancora passata: al push partono da soli CI, App Android e Regole; Altri browser si lancia a mano.
 
 | Lavoro | Dove | Esito |
 | --- | --- | --- |
@@ -71,9 +74,18 @@ La prova corretta deve ancora girare su GitHub: parte al prossimo push.
 
 Niente di quanto segue si può provare senza un dispositivo vero. In ordine di importanza.
 
-**1. I suoni, con le orecchie.** Su un telefono, volume a metà: tutte le voci, i Mega, gli effetti. Uno Smash si riconosce subito? Qualche voce dà fastidio? Il volume è uguale passando da una all'altra?
+**1. La lobby su più telefoni**, dopo aver [acceso il server](RELEASE.md#accendere-la-lobby-su-più-telefoni)
+- [ ] Due telefoni: si entra con il QR, con il link, con il codice scritto a mano. Ciò che si preme su uno compare nella classifica dell'altro
+- [ ] Modalità aereo per un minuto, continuando a premere: al ritorno i conti tornano
+- [ ] Una votazione da 30 secondi si chiude da sola, e i risultati compaiono insieme
+- [ ] Emoji dalla tastiera di Android e di iPhone: una, più di una, con il colore della pelle, bandiere, famiglie
+- [ ] Lo schermo si spegne, arriva una telefonata, si cambia app: tornando si è ancora dentro
+- [ ] Dall'app Android: creare, entrare con il codice, mandare l'invito, condividere l'immagine
+- [ ] Una serata intera. Alla fine guarda quanto si è usato: Realtime Database › Usage
 
-**2. L'APK su un telefono Android**
+**2. I suoni, con le orecchie.** Su un telefono, volume a metà: tutte le voci, i Mega, gli effetti. Uno Smash si riconosce subito? Qualche voce dà fastidio? Il volume è uguale passando da una all'altra?
+
+**3. L'APK su un telefono Android**
 - [ ] Si installa e si apre, anche in modalità aereo
 - [ ] Smash e Pass suonano senza ritardo, anche premendo in fretta con due pollici
 - [ ] La musica di un'altra app si abbassa e poi torna; con «Audio esclusivo» si ferma
@@ -84,13 +96,13 @@ Niente di quanto segue si può provare senza un dispositivo vero. In ordine di i
 - [ ] Barre di sistema, tacca della fotocamera, telefono girato, testo ingrandito
 - [ ] Aggiornamento: installa una release, pubblica quella dopo, «Cerca aggiornamento»
 
-**3. iPhone e iPad con Safari**
+**4. iPhone e iPad con Safari**
 - [ ] Suona al primo tocco; con l'interruttore del silenzioso; con la musica accesa, nelle due posizioni di «Suona anche in silenzioso»
 - [ ] Aggiungi alla schermata Home, poi modalità aereo
 - [ ] Tenere premuto non fa comparire menu, lente o selezione del testo
 - [ ] Importa un M4A da File
 
-**4. Firefox su Android, Samsung Internet, Brave**
+**5. Firefox su Android, Samsung Internet, Brave**
 - [ ] Home, Soundboard, importazione, installazione, uso senza rete
 
-**5. Una serata vera:** lobby e turni con persone vere, telefono che passa di mano, schermo che si spegne.
+**6. I giochi su un telefono solo:** lobby e turni con persone vere, telefono che passa di mano, schermo che si spegne.

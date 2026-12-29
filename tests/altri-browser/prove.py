@@ -4,11 +4,12 @@ Uso: python3 tests/altri-browser/prove.py firefox|webkit|edge|safari|chrome [par
 WebKitGTK non è Safari: è lo stesso motore su Linux, con un altro audio e altri codec. L'ultima parola resta a un iPhone o a un Mac veri."""
 import contextlib, json, os, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from attrezzi import CONTROLLA, GUARDA_HOME, ORECCHIO, RADICE, Server, finche, suono_wav, uguale, vero
+from attrezzi import CONTROLLA, GUARDA_HOME, ORECCHIO, RADICE, Finto, Server, finche, suono_wav, uguale, vero
 from selenium import webdriver
 from selenium.webdriver.common.actions.action_builder import ActionBuilder
 from selenium.webdriver.common.actions.pointer_input import PointerInput
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 
 QUALE = sys.argv[1] if len(sys.argv) > 1 else 'firefox'; PROVE = []
 
@@ -87,6 +88,40 @@ def _(a):
         for d in ('home', 'soundboard', 'gruppo', 'impostazioni'): a.vai(d); a.fermo(250); guai += [f'[{t}] {d}: {x}' for x in a.js('return (' + CONTROLLA + ')(false)') + (a.js('return (' + GUARDA_HOME + ')()') if d == 'home' else [])]
     if os.environ.get('FOTO'): a.vai('home'); a.fermo(300); a.d.save_screenshot(os.environ['FOTO'])
     vero(not guai, '\n      '.join(guai[:12]))
+@prova('una serata nella lobby su più telefoni: entrare, premere, reagire, votare, chiudere', sola=True)
+def _(server):
+    aperti, IN_CIMA = [], '[...document.querySelectorAll("dialog[open]")].at(-1)'
+    with Finto(server.cartella) as s:
+        def telefono(dove): d = apri_browser(); aperti.append(d); d.get(s.casa + '/prova'); return App(d, s.base).apri(dove)
+        def c_e(a, css, s=15): finche(lambda: a.js('return !!document.querySelector(arguments[0])', css), css, s)
+        def scheda(a, nome): a.js('[...document.querySelectorAll(".scheda-tasto")].find((x) => x.textContent.includes(arguments[0])).click()', nome); a.fermo(150)
+        def emoji(a, x): a.js('document.querySelector(".campo-emoji").focus(); document.execCommand("insertText", false, arguments[0]);', x); a.uno('.campo-emoji').send_keys(Keys.ENTER)
+        def vota(a, x): c_e(a, '.foglio-voto .risposta'); a.fermo(700); a.js('[...document.querySelectorAll(".foglio-voto .risposta")].find((r) => r.textContent.includes(arguments[0])).click()', x); c_e(a, '.foglio-voto button[type=submit]:enabled'); a.clic('.foglio-voto button[type=submit]'); c_e(a, '.foglio-voto .votato')
+        punti = lambda a: a.js("return Object.fromEntries([...document.querySelectorAll('.classifica.viva li')].filter((r) => r.querySelector('.punti-classifica')).map((r) => [r.querySelector('.riga-nome').firstChild.data, Number(r.querySelector('.punti-classifica').textContent)]))")
+        try:
+            h = telefono('#gruppo'); h.testo('Crea una lobby'); h.uno('dialog[open] input').send_keys('Marta'); h.testo('Crea', IN_CIMA); c_e(h, '.sala'); s.trova(h.js('return location.hash.split("/").pop()'))
+            a = None if QUALE == 'safari' else telefono(f'#gruppo/online/{s.codice}') # Safari si lascia guidare in una finestra sola: lì l'altro telefono è la comparsa
+            if a: c_e(a, '.ingresso input'); a.uno('.ingresso input').send_keys('Andrea'); a.testo('Entra'); c_e(a, '.sala')
+            b = s.comparsa('Bea', 4); insieme = [h, a] if a else [h]; finche(lambda: h.js('return document.querySelectorAll(".presente").length') == len(insieme) + 1, 'l’host li vede tutti', 10); h.testo('Inizia'); [c_e(x, '.tastone') for x in insieme]
+            h.premi('smash').premi('smash', 850).premi('pass'); vero(b.premi(*['smash'] * 6), 'anche Bea preme'); attesi = {'Bea': 6, 'Marta': 3}
+            if a: a.premi('pass', modo='touch'); attesi['Andrea'] = 1
+            scheda(h, 'Classifica'); finche(lambda: punti(h) == attesi, f'classifica dal vivo: {punti(h)}', 10); uguale(s.conti()['Marta'], {'smash': 1, 'megaSmash': 1, 'pass': 1}); uguale(len(h.partiti()), 3, 'suoni partiti sul telefono di chi preme:')
+            for x in ('👩🏽‍🚀🔥', '🏳️‍🌈'): emoji(h, x); finche(lambda x=x: x in [r['e'] for r in (s.dati('reazioni') or {}).values()], f'{x} arriva intera', 5); h.fermo(700)
+            vero(b.reagisci('🫶🏽'), 'reagisce Bea'); scheda(h, 'Reazioni'); finche(lambda: '🫶🏽' in h.js('return document.querySelector(".feed")?.textContent ?? ""'), 'compare nel feed', 5)
+            scheda(h, 'Voti'); h.testo('Nuova votazione'); h.fermo(300); h.uno('.domanda-campo').send_keys('Pizza o sushi?'); [h.uno(f'dialog[open] input[aria-label="Risposta {i}"]').send_keys(x) for i, x in ((1, 'Pizza'), (2, 'Sushi'))]; h.testo('Avvia la votazione', IN_CIMA)
+            if a: vota(a, 'Sushi')
+            vota(h, 'Pizza'); vero(b.vota('v1', 'o1'), 'vota Bea'); finche(lambda: 'Hanno votato tutti: mostra' in h.js('return document.querySelector(".foglio-voto").textContent'), 'hanno votato tutti', 10); h.testo('Hanno votato tutti: mostra', IN_CIMA)
+            for x in insieme: c_e(x, '.foglio-voto .risultati'); vero(('67%' if a else '50%') in x.js('return document.querySelector(".foglio-voto").textContent'), 'percentuali'); x.testo('Fatto', IN_CIMA)
+            h.testo('Gestisci la lobby'); h.fermo(300); h.testo('Chiudi la serata', IN_CIMA); h.fermo(300); h.testo('Chiudi la serata', IN_CIMA)
+            for x in insieme: c_e(x, '.palcoscenico, .numeri'); x.js('[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Salta")?.click()'); c_e(x, '.numeri'); uguale(punti(x), attesi, 'nel riepilogo:'); vero('Smash Queen' in x.js('return document.querySelector(".premi")?.textContent ?? ""'), 'premi')
+            h.testo('Condividi un’immagine'); c_e(h, '.immagine-serata', 20); m = finche(lambda: h.js('const i = document.querySelector(".immagine-serata"); return i.complete && [i.naturalWidth, i.naturalHeight]'), 'l’immagine si disegna', 10); vero(m[0] == 1080 and 1350 <= m[1] <= 1920, m)
+            guai = [f'{i}: {g}' for i, x in enumerate(insieme) for g in x.js('return (' + CONTROLLA + ')(false)')]; vero(not guai, guai[:6]); [vero('nessuno' in x.guai(), x.guai()) for x in insieme]
+        except Exception:
+            for i, d in enumerate(aperti):
+                with contextlib.suppress(Exception): d.save_screenshot(f'/tmp/altri-{QUALE}-serata-{i}.png')
+            raise
+        finally: [d.quit() for d in aperti]
+
 @prova('senza rete: si riapre e suona', sola=True)
 def _(server):
     s = Server(server.cartella); d = apri_browser()

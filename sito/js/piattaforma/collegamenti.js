@@ -1,5 +1,5 @@
-// I link a GitHub, Discord e Ko-fi. Si cambiano modificando links.json nel repository, senza pubblicare una versione nuova.
-import { COLLEGAMENTI } from './versione.js';
+// I link a GitHub, Discord e Ko-fi, e l'indirizzo del server della lobby su più telefoni. Si cambiano modificando links.json nel repository, senza pubblicare una versione nuova.
+import { COLLEGAMENTI, ONLINE } from './versione.js';
 
 export const GREZZO = 'https://raw.githubusercontent.com/MashaUP/Smash/main/';
 const HOST = { github: ['github.com'], discord: ['discord.gg', 'discord.com'], kofi: ['ko-fi.com'] }, OVUNQUE = ['github.com', 'discord.gg', 'discord.com', 'ko-fi.com', 'mashaup.github.io'], OGNI = 12 * 3600e3, CHIAVE = 'smash-link';
@@ -14,14 +14,24 @@ export function valida(j, serie = COLLEGAMENTI) {
   }
   return r;
 }
+/** Il progetto Firebase: la chiave (pubblica per natura: dice quale progetto è, non dà nessun permesso) e l'indirizzo del database. Null se non c'è o non torna. */
+export function validaServer(x) {
+  if (typeof x?.apiKey !== 'string' || !/^[\w-]{20,80}$/.test(x.apiKey)) return null; let u; try { u = new URL(x.databaseURL); } catch { return null; }
+  // Un server sul proprio computer vale solo per una pagina aperta dallo stesso computer: serve alle prove
+  const casa = u.protocol === 'http:' && u.hostname === 'localhost' && globalThis.location?.protocol === 'http:' && globalThis.location.hostname === 'localhost';
+  return casa || (u.protocol === 'https:' && /^[a-z0-9-]+\.[a-z0-9-]+\.firebasedatabase\.app$/.test(u.hostname) && !u.port && !u.username && u.pathname === '/') ? { apiKey: x.apiKey, databaseURL: u.href.replace(/\/$/, ''), casa } : null;
+}
 const memoria = { leggi() { try { return JSON.parse(localStorage.getItem(CHIAVE)) ?? {}; } catch { return {}; } }, scrivi(x) { try { localStorage.setItem(CHIAVE, JSON.stringify(x)); } catch { /* si rileggerà */ } } };
 
-let ora = COLLEGAMENTI;
+let ora = COLLEGAMENTI, server = validaServer(ONLINE);
+/** Dove sta il server della lobby su più telefoni. Null finché nessuno l'ha acceso. */
+export const online = () => server;
 /** Il link, oppure null se è spento. */
 export const link = (k) => (ora[k]?.enabled ? ora[k] : null);
-export function dallaMemoria() { const m = memoria.leggi(); if (m.dati) ora = valida(m.dati); }
+const prendi = (j) => { ora = valida(j); if (j && 'online' in j) server = validaServer(j.online); };
+export function dallaMemoria() { const m = memoria.leggi(); if (m.dati) prendi(m.dati); }
 /** Rilegge i link al massimo ogni 12 ore. Senza rete restano gli ultimi buoni. */
 export async function rileggi({ subito = false } = {}) {
   const m = memoria.leggi(); if (!subito && Date.now() - (m.quando ?? 0) < OGNI) return false;
-  try { const r = await fetch(`${GREZZO}links.json`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000) }); if (!r.ok) return false; const j = await r.json(); ora = valida(j); memoria.scrivi({ quando: Date.now(), dati: j }); return true; } catch { return false; }
+  try { const r = await fetch(`${GREZZO}links.json`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000) }); if (!r.ok) return false; const j = await r.json(); prendi(j); memoria.scrivi({ quando: Date.now(), dati: j }); return true; } catch { return false; }
 }

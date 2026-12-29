@@ -2,9 +2,12 @@
 import { fra, testoPulito } from './base.js';
 import { esiste, MODELLI, PACCHETTI } from './catalogo.js';
 import * as Conteggi from './conteggi.js';
+import { aggiungi, prima } from './emoji.js';
 import * as Lobby from './lobby.js';
+import { pulisci as pulisciRiepilogo } from './riepilogo.js';
 import * as Scelte from './scelte.js';
 import * as Board from './soundboard.js';
+import { codicePulito, LIMITI as STANZA } from './stanza.js';
 import * as Turni from './turni.js';
 
 /** Aumenta quando cambia la forma dei dati: serve una migrazione in MIGRAZIONI e una riga in docs/ARCHITECTURE.md. */
@@ -26,6 +29,8 @@ export const DOCUMENTI = {
   suoni: () => ({ elenco: [] }),
   turni: () => ({ aperta: null, partite: [] }),
   lobby: () => ({ aperta: null, lobby: [] }),
+  /** La lobby su più telefoni, vista da questo: il nome usato l'ultima volta, le proprie emoji rapide (barra null: quelle di partenza), le lobby in cui si è entrati e il riepilogo di quelle finite. */
+  online: () => ({ nome: '', colore: null, rapide: true, barra: null, stanze: [] }),
 };
 export const daCapo = () => Object.fromEntries(Object.entries(DOCUMENTI).map(([k, f]) => [k, f()]));
 export const STORICO = 30; // partite e lobby conservate
@@ -97,6 +102,11 @@ export const PULISCI = {
     }, STORICO);
     return { aperta: lobby.some((l) => l.id === x.aperta) ? x.aperta : null, lobby };
   },
+  online(x) {
+    x = oggetto(x);
+    const stanze = elenco(x.stanze, (s) => { const codice = codicePulito(s.codice); if (!codice || !quando(s.quando)) return null; const riepilogo = s.riepilogo ? pulisciRiepilogo(s.riepilogo) : null; return { id: `${codice}-${quando(s.nata) ?? 1}`, codice, nata: quando(s.nata) ?? 1, nome: testoPulito(s.nome, STANZA.nome) || '?', host: bool(s.host, false), quando: quando(s.quando), stato: riepilogo ? 'finita' : uno(s.stato, ['aperta', 'lasciata'], 'lasciata'), riepilogo }; }, STORICO);
+    return { nome: testoPulito(x.nome, STANZA.nome), colore: typeof x.colore === 'number' ? intero(x.colore, Board.COLORI - 1) : null, rapide: bool(x.rapide, true), barra: Array.isArray(x.barra) ? x.barra.reduce((r, e) => aggiungi(r, String(e).slice(0, 80)), []) : null, stanze };
+  },
 };
 
 /** Icona di un pulsante: il nome di una di quelle dell'app, oppure un'emoji scritta da chi la usa. */
@@ -105,11 +115,8 @@ export function icona(x) {
   if (/^[a-z0-9-]{1,30}$/.test(x)) return x;
   const e = x.startsWith('emoji:') ? emoji(x.slice(6)) : null; return e ? `emoji:${e}` : null;
 }
-/** Il primo «carattere» scritto, purché non sia una lettera: una bandiera o una famiglia sono fatte di tanti pezzi ma sono una cosa sola. */
-export function emoji(testo) {
-  const primo = [...new Intl.Segmenter('it', { granularity: 'grapheme' }).segment(String(testo).trim())][0]?.segment ?? '';
-  return primo.length <= 40 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\uFE0F?\u20E3/u.test(primo) ? primo : null;
-}
+/** L'emoji con cui comincia un testo: qualunque emoji, ma non una lettera. */
+export function emoji(testo) { const e = prima(testo); return e && e.length <= 40 ? e : null; }
 
 /** Pulisce tutti i documenti insieme, nell'ordine giusto: prima i suoni importati, poi chi li usa. */
 export function pulisciTutto(dati) {

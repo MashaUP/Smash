@@ -1,0 +1,8 @@
+{
+  "pacchetto": "firebase@13.5.1",
+  "integrity": "sha512-xNH0fYknwGxctmTjY34Zvfhwzup9NqCCZH7G93eGeBmsQ9SRdEtYQ0RtqVzYy+IbCftVbwoREsfnc2Ko3qLRFg==",
+  "file": {
+    "firebase-app.js": "9558a33dd8eb96cd600de84563f87965c5ae7047ab1c414f8baba523d1a69b4c",
+    "firebase-database.js": "f37794dd26f5ac29400e3c25c217801a1aa3fdb9d6b1c7b0bbeca02074e33ec6"
+  }
+}

@@ -7,7 +7,35 @@
 3. **Firma dell'app Android:** niente da fare, la chiave è già nel repository ([perché](ANDROID.md#firma)).
 4. **Discord:** segreto `DISCORD_WEBHOOK_URL` in Settings › Secrets and variables › Actions. Senza, la release riesce lo stesso e compare un avviso.
 5. **Prove su altri sistemi:** Actions › Altri browser › Run workflow (Firefox, Edge su Windows, Safari su Mac). App Android parte da sola a ogni push: guarda che sia verde. Poi prova l'APK su un telefono.
-6. Pubblica la release `v1.0.0`.
+6. Pubblica la release.
+
+## Accendere la lobby su più telefoni
+
+Una volta sola, una decina di minuti. Serve un account Google; il piano gratuito basta e non chiede carte di credito. Finché non è fatto, in Gruppo c'è scritto «Non ancora accesa» e tutto il resto funziona.
+
+1. **Progetto.** Su [console.firebase.google.com](https://console.firebase.google.com/) crea un progetto, per esempio `smash`. Google Analytics: **no**, non serve e raccoglierebbe dati.
+2. **Database.** Databases & Storage › Realtime Database › Create database. Posizione: **Belgium (europe-west1)**, e scegli bene: dopo non si cambia. Modalità: **Locked mode**.
+3. **Regole.** Nella stessa pagina, scheda **Rules**: cancella tutto, incolla il contenuto di [`firebase/database.rules.json`](../firebase/database.rules.json), Publish.
+4. **Ingressi anonimi.** Security › Authentication › Get started › Sign-in method › **Anonymous** › Enable › Save.
+5. **I due valori.** Ingranaggio › Project settings › General › Your apps › icona `</>` (Web): dai un nome, senza Hosting. In «Config» trovi `apiKey` e `databaseURL`.
+6. **Nel repository.** Scrivili in `links.json`, alla voce `online`, alza `revision` e carica quel file su `main`. Basta questo: niente versione nuova, niente altri comandi.
+
+   ```json
+   "online": { "apiKey": "AIza…", "databaseURL": "https://….europe-west1.firebasedatabase.app" }
+   ```
+
+   Se uno dei due valori non va, il lavoro CI diventa rosso e dice perché. Per saperlo prima: `npm run check`.
+7. **Prova** con due telefoni: ricarica la pagina, Gruppo › Crea una lobby, l'altro inquadra il QR. GitHub può impiegare qualche minuto a mostrare il file nuovo.
+
+La chiave non è un segreto e può stare in un repository pubblico ([perché](../SECURITY.md#lidentità-anonima-e-la-chiave)). Se GitHub o Google mandano un avviso per una chiave visibile, è lei. Per sicurezza in più, su [Google Cloud](https://console.cloud.google.com/apis/credentials) apri «Browser key» › Application restrictions › Websites, e aggiungi `https://mashaup.github.io/*` e `https://localhost/*`: il secondo serve all'app Android.
+
+**Quando cambiano le regole** (lo dice il CHANGELOG) vanno ripubblicate: punto 3, da capo. Prima guarda che in Actions il lavoro **Regole** sia verde: le prova sull'emulatore ufficiale di Google.
+
+### I limiti del piano gratuito
+
+100 persone collegate insieme, contando tutte le lobby; 10 GB al mese scaricati; 1 GB conservato. Una serata in dieci con mille pressioni a testa sta attorno ai 30 MB (calcolo, non misura). Oltre i 100 Firebase rifiuta gli altri; finiti i 10 GB [ferma il database fino al mese dopo](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans), e l'app dice che il server non risponde. Nessun addebito, finché il progetto resta sul piano **Spark**. Quanto si usa: Realtime Database › Usage.
+
+Le lobby scadute le cancella la prima persona che ne crea una nuova. Per svuotare tutto a mano: Realtime Database › Data, elimina `stanze`.
 
 ## Ogni volta
 
@@ -31,7 +59,7 @@ Carica prima i file e pubblica la release subito dopo: tra i due momenti l'app A
 
 ## Che cosa si cambia senza una versione nuova
 
-`links.json`: indirizzi di Ko-fi, Discord, GitHub e delle segnalazioni. Le app li rileggono al massimo ogni 12 ore. `"enabled": false` nasconde un link. Alza `revision`, e lancia `npm run prepara` alla versione seguente per aggiornare anche i valori di riserva dentro l'app.
+`links.json`: indirizzi di Ko-fi, Discord, GitHub e delle segnalazioni, e il server della lobby su più telefoni (`online`: vuoto la spegne). Alza `revision` e carica solo quel file. Le app lo rileggono al massimo ogni 12 ore. `"enabled": false` nasconde un link. Dentro l'app ci sono valori di riserva, per quando GitHub non risponde: si aggiornano con la versione seguente, lanciando `npm run prepara`.
 
 Tutto il resto dentro `sito/` è una versione nuova: mai due contenuti diversi con lo stesso numero.
 
@@ -44,9 +72,12 @@ Tutto il resto dentro `sito/` è una versione nuova: mai due contenuti diversi c
 | La release c'è ma manca l'APK | Aspetta tre minuti. Poi Actions › Release › Run workflow con lo stesso tag: sostituisce i file |
 | App Android è rosso | L'APK c'è lo stesso, se il lavoro `apk` è verde. Che cosa non va sull'emulatore è scritto sotto Annotations |
 | L'annuncio non è partito | Actions › Release › Run workflow, spunta «Manda solo l'annuncio» |
+| «Il server non accetta ingressi anonimi» | Punto 4 di [Accendere la lobby](#accendere-la-lobby-su-più-telefoni) |
+| «Il server non riconosce Smash!» | `apiKey` sbagliata, oppure le restrizioni della chiave non comprendono il sito o `https://localhost/*` |
+| «Il server ha risposto con un errore» creando una lobby | Regole non pubblicate, o di una versione prima: punto 3 |
 | Una versione del sito ha un difetto | Pubblica la correzione con un numero più alto. Tornare ai file di prima con lo stesso numero lascia chi ha già aggiornato con quelli sbagliati |
 | L'APK pubblicato ha un difetto | Come sopra. Android non installa una versione con un numero più basso |
 
 ## Il sito altrove
 
-`sito/` è una cartella di file fermi: funziona su qualsiasi server **HTTPS**, anche in una sottocartella. Se cambia indirizzo, aggiorna `og:image` in `sito/index.html` e i link in `README.md`. Il servizio deve mandare `sw.js` senza tenerlo in cache a lungo: GitHub Pages lo fa già.
+`sito/` è una cartella di file fermi: funziona su qualsiasi server **HTTPS**, anche in una sottocartella. Se cambia indirizzo, aggiorna `og:image` in `sito/index.html`, `site` in `links.json` (è il link degli inviti che partono dall'app Android), le restrizioni della chiave di Firebase e i link in `README.md`. Il servizio deve mandare `sw.js` senza tenerlo in cache a lungo: GitHub Pages lo fa già.

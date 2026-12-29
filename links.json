@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "smash",
-  "revision": 1,
+  "revision": 2,
+  "online": { "apiKey": "", "databaseURL": "" },
   "links": {
     "github": { "url": "https://github.com/MashaUP/Smash", "enabled": true, "label": "GitHub" },
     "discord": { "url": "https://discord.gg/EPsbQCuAkx", "enabled": true, "label": "Discord" },
@@ -10,6 +11,7 @@
     "changelog": { "url": "https://github.com/MashaUP/Smash/blob/main/CHANGELOG.md", "enabled": true, "label": "Novità" },
     "bugs": { "url": "https://github.com/MashaUP/Smash/issues/new?template=bug.yml", "enabled": true, "label": "Segnala un problema" },
     "ideas": { "url": "https://github.com/MashaUP/Smash/issues/new?template=idea.yml", "enabled": true, "label": "Proponi un'idea" },
-    "android": { "url": "https://github.com/MashaUP/Smash/releases/latest", "enabled": true, "label": "App Android" }
+    "android": { "url": "https://github.com/MashaUP/Smash/releases/latest", "enabled": true, "label": "App Android" },
+    "site": { "url": "https://mashaup.github.io/Smash/", "enabled": true, "label": "Smash! nel browser" }
   }
 }

@@ -2,6 +2,47 @@
 
 Le versioni seguono la forma `x.y.z`: il primo numero cambia quando qualcosa smette di essere compatibile, il secondo quando arriva una funzione, il terzo per le correzioni. Per ogni versione c'è scritto se i dati salvati cambiano forma.
 
+## 1.1.0 — 29 dicembre 2026
+
+Ognuno dal suo telefono. **1.1.0** perché arrivano funzioni nuove e tutto ciò che c'era resta compatibile.
+
+**Lobby su più telefoni**
+- Si crea con un nome, si entra con QR, link o codice: fino a 30 persone, anche lontane, dal browser o dall'app Android
+- Una Soundboard uguale per tutti, quella dell'host. Il suono parte sul telefono di chi preme
+- Se cade la rete si continua a premere: le azioni partono quando torna, e contano una volta sola. Ricaricando si rientra come la stessa persona
+- L'host mette in pausa, chiude gli ingressi, toglie e riammette, cambia Soundboard, passa il ruolo. Se sparisce, dopo un minuto può prendere il suo posto un altro
+
+**Classifiche dal vivo**
+- Generale, Smash, Pass, Mega Smash, Mega Pass, Smash e Pass, Mega, Soundboard, suoni diversi, e pulsante per pulsante
+- Le vedono tutti, solo l'host, o nessuno fino alla fine: si cambia anche a serata iniziata
+
+**Votazioni anonime**
+- Domanda e risposte libere, una o più scelte, a tempo o no, con pausa, annullamento, voto modificabile, scelta di chi vota
+- Prima della fine si vede solo quanti hanno votato. I risultati compaiono a tutti nello stesso momento
+
+**Reazioni**
+- Qualsiasi emoji della tastiera, anche composta, vola sugli schermi con il nome di chi la manda
+- Barra rapida con le proprie emoji, che si aggiungono e si tolgono
+
+**Fine della serata**
+- Premi assegnati sui numeri veri e sui pulsanti veri della serata, uno alla volta
+- Classifiche finali, votazioni, emoji; un'immagine da condividere e, se l'host vuole, un link
+- Il riepilogo resta sul telefono di chi c'era, anche senza rete
+
+**Cambia**
+- In Gruppo la lobby su più telefoni sta in cima; sotto ci sono A turni e Lobby, uguali a prima
+- La pagina Privacy dice che cosa arriva al server, e quando
+
+**Corretto**
+- Con Firefox dal 115 al 124 un pulsante con un'emoji come icona impediva all'app di leggere i dati. L'app chiedeva al browser una funzione che lì non c'era: adesso riconosce le emoji da sola
+- Cambiando solo `links.json` il lavoro CI diventava rosso, anche se la guida diceva che bastava quello. Il controllo pretendeva che cambiassero anche i valori di riserva dentro l'app: adesso accetta che si aggiornino con la versione dopo
+
+**Da fare per chi pubblica:** la lobby su più telefoni va accesa una volta collegando Firebase ([come](docs/RELEASE.md#accendere-la-lobby-su-più-telefoni)). Fino ad allora il resto funziona come prima.
+
+**Dati:** schema 1, con un documento in più (`online`). Nessuna conversione: i backup passano da una versione all'altra in entrambi i sensi, e la 1.0.0 ignora ciò che non conosce.
+
+**Permessi Android:** gli stessi. La rete serve anche alla lobby su più telefoni.
+
 ## 1.0.0 — 28 dicembre 2026
 
 Prima versione. **1.0.0** perché è completa e usabile da tutti: non ci sono versioni precedenti da aggiornare.

@@ -1,6 +1,6 @@
 # Architettura
 
-Un solo codice per sito, PWA e app Android: la cartella `sito/`. Moduli JavaScript letti così come sono dal browser, nessuna libreria, niente da compilare.
+Un solo codice per sito, PWA e app Android: la cartella `sito/`. Moduli JavaScript letti così come sono dal browser, niente da compilare. L'unica libreria è quella di Firebase, e si carica solo aprendo una [lobby su più telefoni](#la-lobby-su-più-telefoni).
 
 ```
 sito/                     il sito, pronto da pubblicare; l'app Android contiene gli stessi file
@@ -9,15 +9,18 @@ sito/                     il sito, pronto da pubblicare; l'app Android contiene 
   js/audio/               motore audio, suoni pronti, importazione, onda disegnata
   js/dati/                archivio (IndexedDB), stato, suoni importati
   js/piattaforma/         ciò che cambia tra sito e Android; aggiornamenti, installazione, link, report
+  js/rete/                la lobby su più telefoni: identità anonima, collegamento, coda delle azioni
+  js/librerie/            Firebase, preso da npm così com'è (scripts/librerie.mjs)
   js/ui/                  schermate e componenti
-  css/                    base, temi, schermate
+  css/                    base, temi, schermate, online
   suoni/ font/ icone/
+firebase/                 le regole del server: regole.mjs è il testo da leggere, database.rules.json quello da pubblicare
 android/                  il guscio: 5 classi Java, nessuna libreria
 scripts/                  controlli, pacchetto, APK, suoni, immagini
 tests/                    docs/TEST_PLAN.md
 ```
 
-**Chi può usare chi.** `nucleo` non importa niente fuori da sé. `audio` e `dati` usano `nucleo`. `ui` usa tutti. Se una regola serve a due schermate, sta in `nucleo`.
+**Chi può usare chi.** `nucleo` non importa niente fuori da sé. `audio`, `dati` e `rete` usano `nucleo`. `ui` usa tutti. Se una regola serve a due schermate, sta in `nucleo`.
 
 ## Come passa una pressione
 
@@ -45,6 +48,7 @@ Database IndexedDB `smash`, due archivi: `documenti` (JSON) e `audio` (i file im
 | `soundboard` | configurazioni → pagine → pulsanti |
 | `suoni` | schede dei file importati: nome, durata, misura, impronta |
 | `turni`, `lobby` | la partita aperta e le ultime 30 chiuse |
+| `online` | nome usato, emoji rapide, lobby su più telefoni in cui si è entrati e riepilogo di quelle finite (30) |
 
 - **Ogni modifica è una funzione** `documento → documento`. Lo schermo cambia subito; la scrittura segue in una transazione unica: o entra tutto, o niente.
 - **Più schede aperte.** Ogni documento ha un numero di revisione. Se un'altra scheda ha scritto nel frattempo, la modifica si rifà sui suoi dati: non si perde niente.
@@ -59,7 +63,7 @@ Nel browser il database appartiene al sito, nell'app Android all'app: per questo
 
 | Schema | Dalla versione | Che cosa cambia |
 | --- | --- | --- |
-| 1 | 1.0.0 | Il primo |
+| 1 | 1.0.0 | Il primo. La 1.1.0 aggiunge il documento `online`: chi non lo conosce lo ignora, quindi lo schema resta 1 |
 
 Per cambiare la forma dei dati: aumenta `SCHEMA` in `nucleo/schema.js`, aggiungi la funzione in `MIGRAZIONI`, una riga qui, una prova in `tests/unita/dati.test.js`. I dati di prima restano da parte fino alla migrazione seguente. Dati più nuovi dell'app non si toccano: l'app lo dice e propone di aggiornarsi.
 
@@ -70,6 +74,41 @@ Per cambiare la forma dei dati: aumenta `SCHEMA` in `nucleo/schema.js`, aggiungi
 La versione nuova aspetta. Si passa quando si preme «Aggiorna», oppure chiudendo e riaprendo. Se Smash! è aperta anche in un'altra scheda, quella avvisa e chiede di ricaricarla.
 
 Su Android non c'è service worker: i file sono nell'APK. Il controllo legge `version.json` dal repository; l'aggiornamento è in [ANDROID.md](ANDROID.md#aggiornamenti).
+
+## La lobby su più telefoni
+
+Il server è un Firebase Realtime Database. **Non c'è codice nostro sul server:** che cosa è permesso lo dicono le regole, che ricontrollano ogni scrittura. `nucleo/stanza.js` costruisce le modifiche e legge i dati, `firebase/regole.mjs` le ricontrolla con gli stessi limiti, `rete/collegamento.js` le manda.
+
+```
+stanze/g20815/AB2C3D/        giorno di nascita / codice
+  pubblico/                  chi è dentro lo legge: info, tavola (la Soundboard), persone, presenza, fuori, votazioni
+  conti/‹persona›/‹tipo›     i totali delle classifiche: chi li legge lo decide l'host
+  azioni/‹persona›/‹id›      ogni pressione; annullata: «-tipo»
+  registro/‹persona›         ultima azione, quante, ultima reazione: servono alle regole
+  reazioni/‹id›              emoji, chi, quando
+  voti/‹votazione›/          conti per risposta, quanti hanno votato, chi ha votato
+```
+
+**Una pressione conta una volta sola.** Ha un identificativo suo, deciso dal telefono. In un'operazione unica si scrivono l'azione, il registro (ultimo identificativo, quante) e il conto più uno; le regole accettano solo se le tre cose tornano e se quell'identificativo non c'era. Così rimandarla dopo un guasto non fa danni, e non serve una transazione: due persone che premono insieme non si aspettano. Le pressioni in attesa stanno in `localStorage` finché il server non risponde, e ripartono anche dopo aver chiuso la pagina.
+
+**L'ora è quella del server.** Una votazione a tempo non la chiude nessun telefono: scade. Ogni telefono sa di quanto il suo orologio è sbagliato, e le regole rifiutano i voti arrivati tardi. I risultati compaiono 2,6 secondi dopo la chiusura, il tempo perché la notizia arrivi a tutti: così si vedono insieme.
+
+**Voto anonimo.** Che cosa resta scritto e chi lo legge: [SECURITY.md](../SECURITY.md#il-voto-anonimo-fin-dove-arriva).
+
+**Identità.** Un identificativo anonimo di Firebase, chiesto da `rete/identita.js` con due chiamate. La libreria ufficiale per farlo aggiungerebbe 168 KB ai 304 del collegamento.
+
+**Chi pulisce.** Le stanze stanno in cartelle per giorno. Chi ne crea una nuova cancella i giorni scaduti: è l'unica cosa che le regole lasciano cancellare a chi non è host.
+
+**Il riepilogo** lo calcola ogni telefono dagli stessi dati, alla fine, e resta lì. I premi (`nucleo/premi.js`) guardano il **suono** dei pulsanti e non il nome: rinominare «Bruh» rinomina il premio, cambiargli suono lo toglie.
+
+**Provarla sul proprio computer, senza Firebase:** `node tests/finto/server.mjs --porta 8090`, poi `http://localhost:8090/prova`. Il server finto parla la stessa lingua di quello vero e applica le stesse regole. Un'altra persona è un'altra finestra, anonima o di un altro browser.
+
+| Strada | Perché no, o perché sì |
+| --- | --- |
+| **Realtime Database** | **Scelta.** Tempo reale già fatto, regole che ricontrollano tutto, sa quando uno si scollega, piano gratuito senza carta |
+| Un server nostro (Worker, Durable Object) | Più libertà, ma codice da mantenere in linea e un account in più |
+| Firestore | Si paga a lettura: con dieci persone che premono, il gratuito finisce in una serata |
+| Telefono contro telefono (WebRTC) | Se se ne va chi ospita cade tutto, e su certe reti non si collega |
 
 ## Differenze tra piattaforme
 
@@ -86,7 +125,7 @@ Stanno tutte in `js/piattaforma/` e in `android/`.
 
 ## Scelte, e perché
 
-**Niente framework.** Le schermate sono poche e la cosa più importante è il tempo tra dito e suono. `ui/disegna.js` (circa 60 righe) descrive lo schermo con una funzione `h()` e cambia solo ciò che è diverso. In cambio: niente dipendenze da aggiornare, e il codice pubblicato è quello scritto.
+**Niente framework.** Le schermate sono poche e la cosa più importante è il tempo tra dito e suono. `ui/disegna.js` (circa 60 righe) descrive lo schermo con una funzione `h()` e cambia solo ciò che è diverso. In cambio: niente dipendenze da aggiornare, e il codice pubblicato è quello scritto. L'eccezione è Firebase: il modo in cui parla con il suo server non è documentato, e riscriverlo sarebbe fragile.
 
 **Web Audio e non `<audio>`.** Gli elementi `<audio>` partono in ritardo, sugli iPhone non si sovrappongono bene e non ripetono senza stacchi.
 
@@ -105,4 +144,4 @@ I limiti di una WebView qui non pesano: i suoni partono dalla memoria e non dall
 
 ## Che cosa non c'è, di proposito
 
-Account, server, sincronizzazione, statistiche d'uso, pubblicità, notifiche, inviti a installare. Una sincronizzazione futura dovrebbe essere facoltativa e partire dal formato del backup.
+Account, sincronizzazione dei propri dati tra dispositivi, statistiche d'uso, pubblicità, notifiche, inviti a installare. Il server serve solo alla lobby su più telefoni. Una sincronizzazione futura dovrebbe essere facoltativa e partire dal formato del backup.

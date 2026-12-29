@@ -67,7 +67,7 @@ Poi lo consegna ad Android, che chiede conferma. Mai in silenzio. Se qualcosa no
 | Permesso | Perché | Senza |
 | --- | --- | --- |
 | `VIBRATE` | Vibrazione dei pulsanti | Non vibra |
-| `INTERNET` | Versione, link, aggiornamenti | Funziona tutto il resto |
+| `INTERNET` | Versione, link, aggiornamenti, lobby su più telefoni | Funziona tutto il resto |
 | `REQUEST_INSTALL_PACKAGES` | Consegnare ad Android l'aggiornamento che hai chiesto | Si aggiorna a mano |
 
 Nessuno di questi mostra una richiesta all'avvio. Per importare un audio si usa il selettore di Android: niente accesso ai file.

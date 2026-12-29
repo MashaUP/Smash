@@ -1,0 +1,28 @@
+# Le regole della lobby su più telefoni sul motore vero di Google: l'emulatore ufficiale del Realtime Database. Sono le stesse prove di «npm test», che di suo usa un motore scritto da noi.
+# Parte quando cambiano le regole o ciò che l'app scrive sul server, oppure a mano: Actions › Regole › Run workflow. Non blocca il sito: va guardato prima di incollare le regole nuove su Firebase.
+name: Regole
+
+on:
+  push:
+    branches: [main]
+    paths: ['firebase/**', 'sito/js/nucleo/stanza.js', 'sito/js/nucleo/emoji.js', 'sito/js/nucleo/votazioni.js', 'tests/finto/**', 'tests/unita/regole.test.js', '.github/workflows/regole.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulatore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Prove delle regole sull'emulatore di Firebase
+        run: npx --yes firebase-tools@16.0.1 emulators:exec --project demo-smash --only database --config firebase/firebase.json "node --test --test-reporter=spec tests/unita/regole.test.js"

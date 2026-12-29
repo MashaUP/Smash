@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: https://raw.githubusercontent.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Smash!</title>
   <meta name="description" content="Due pulsanti, Smash e Pass, e il suono parte all’istante. Soundboard, giochi di gruppo, classifiche. Gratis, senza account, anche senza rete.">
   <meta name="theme-color" content="#0a1019">
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/temi.css">
   <link rel="stylesheet" href="css/schermate.css">
+  <link rel="stylesheet" href="css/online.css">
   <!-- moduli: scritti da «npm run prepara» -->
   <link rel="modulepreload" href="js/audio/deposito.js">
   <link rel="modulepreload" href="js/audio/importa.js">
@@ -38,14 +39,21 @@
   <link rel="modulepreload" href="js/nucleo/backup.js">
   <link rel="modulepreload" href="js/nucleo/base.js">
   <link rel="modulepreload" href="js/nucleo/catalogo.js">
+  <link rel="modulepreload" href="js/nucleo/classifiche.js">
   <link rel="modulepreload" href="js/nucleo/conteggi.js">
+  <link rel="modulepreload" href="js/nucleo/emoji.js">
   <link rel="modulepreload" href="js/nucleo/lobby.js">
+  <link rel="modulepreload" href="js/nucleo/premi.js">
   <link rel="modulepreload" href="js/nucleo/pressione.js">
+  <link rel="modulepreload" href="js/nucleo/qr.js">
+  <link rel="modulepreload" href="js/nucleo/riepilogo.js">
   <link rel="modulepreload" href="js/nucleo/scelte.js">
   <link rel="modulepreload" href="js/nucleo/schema.js">
   <link rel="modulepreload" href="js/nucleo/soundboard.js">
+  <link rel="modulepreload" href="js/nucleo/stanza.js">
   <link rel="modulepreload" href="js/nucleo/suono-file.js">
   <link rel="modulepreload" href="js/nucleo/turni.js">
+  <link rel="modulepreload" href="js/nucleo/votazioni.js">
   <link rel="modulepreload" href="js/nucleo/zip.js">
   <link rel="modulepreload" href="js/piattaforma/aggiornamenti.js">
   <link rel="modulepreload" href="js/piattaforma/collegamenti.js">
@@ -53,8 +61,11 @@
   <link rel="modulepreload" href="js/piattaforma/installa.js">
   <link rel="modulepreload" href="js/piattaforma/piattaforma.js">
   <link rel="modulepreload" href="js/piattaforma/versione.js">
+  <link rel="modulepreload" href="js/rete/collegamento.js">
+  <link rel="modulepreload" href="js/rete/identita.js">
   <link rel="modulepreload" href="js/ui/avvisi.js">
   <link rel="modulepreload" href="js/ui/azioni.js">
+  <link rel="modulepreload" href="js/ui/classifiche.js">
   <link rel="modulepreload" href="js/ui/disegna.js">
   <link rel="modulepreload" href="js/ui/finestre.js">
   <link rel="modulepreload" href="js/ui/gioco-lobby.js">
@@ -63,8 +74,14 @@
   <link rel="modulepreload" href="js/ui/home.js">
   <link rel="modulepreload" href="js/ui/icone-suoni.js">
   <link rel="modulepreload" href="js/ui/icone.js">
+  <link rel="modulepreload" href="js/ui/immagine.js">
   <link rel="modulepreload" href="js/ui/importa.js">
   <link rel="modulepreload" href="js/ui/impostazioni.js">
+  <link rel="modulepreload" href="js/ui/online-finale.js">
+  <link rel="modulepreload" href="js/ui/online-ingresso.js">
+  <link rel="modulepreload" href="js/ui/online-reazioni.js">
+  <link rel="modulepreload" href="js/ui/online-voti.js">
+  <link rel="modulepreload" href="js/ui/online.js">
   <link rel="modulepreload" href="js/ui/pad.js">
   <link rel="modulepreload" href="js/ui/persone.js">
   <link rel="modulepreload" href="js/ui/pezzi.js">

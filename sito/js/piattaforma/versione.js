@@ -1,14 +1,14 @@
 // Scritto da «npm run prepara» a partire da version.json e links.json: non modificarlo a mano.
-export const VERSIONE = '1.0.0';
-export const DATA = '2026-12-28';
+export const VERSIONE = '1.1.0';
+export const DATA = '2026-12-29';
 export const NOVITA = [
-  'Prima versione: due pulsanti, Smash e Pass, e il suono parte all\'istante',
-  'Tre pacchetti di voci, ventidue varianti, e «a caso» per averne una diversa ogni volta',
-  'Tieni premuto per Mega Smash e Mega Pass',
-  'Soundboard con 28 effetti e 4 basi, da personalizzare: pagine, colori, icone, suoni tuoi',
-  'Gioco a turni, anche con voto segreto, e lobby con classifica in tempo reale',
-  'Quattro temi, funziona senza rete, niente account: i dati restano sul dispositivo',
-  'App Android con le stesse funzioni del sito'
+  'Ognuno dal suo telefono: crea una lobby, gli altri entrano con il QR, il link o un codice. Fino a 30 persone, anche lontane',
+  'Classifiche dal vivo: Smash, Pass, Mega, Soundboard e pulsante per pulsante. Chi le vede lo decide l\'host',
+  'Votazioni anonime con domande e risposte libere: i risultati compaiono a tutti nello stesso momento',
+  'Reazioni con qualsiasi emoji della tastiera, e una barra rapida da comporre con le tue',
+  'A fine serata premi sui numeri veri e un riepilogo da condividere, come immagine o con un link',
+  'Da soli non cambia niente: senza account, e anche senza rete',
+  'Corretto: con Firefox dal 115 al 124 un pulsante con un\'emoji come icona impediva di leggere i dati'
 ];
 export const COLLEGAMENTI = {
   github: {
@@ -50,5 +50,14 @@ export const COLLEGAMENTI = {
     url: 'https://github.com/MashaUP/Smash/releases/latest',
     enabled: true,
     label: 'App Android'
+  },
+  site: {
+    url: 'https://mashaup.github.io/Smash/',
+    enabled: true,
+    label: 'Smash! nel browser'
   }
+};
+export const ONLINE = {
+  apiKey: '',
+  databaseURL: ''
 };
